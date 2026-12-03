@@ -76,6 +76,7 @@ La programación orientada a objetos, como vimos en [[Asignaturas/1DAM_Programac
 
 [^2]: Böhm, C. y Jacopini, G. (1966). Flow diagrams, Turing machines and languages with only two formation rules. *Communications of the ACM, 9*(5), 366-371. https://doi.org/10.1145/355592.365646
 
+
 # 2. Estructura secuencial
 
 La estructura secuencial es aquélla en la que **una acción sigue a otra** (en secuencia). Esta es la estructura algorítmica básica, en la que las instrucciones se ejecutan una tras otra, en el mismo orden en el que fueron escritas.
@@ -745,7 +746,6 @@ En cualquier otro caso, indicará que el día no es correcto.
 
 [^1]: Sin embargo, no suele admitirse una expresión de tipo real por motivos en los que ahora no nos vamos a detener. Lo más habitual es que sea de tipo entero.
 
-
 # 4. Estructura repetitiva (bucles)
 
 Los ordenadores se diseñaron inicialmente para **realizar tareas sencillas y repetitivas**. El ser humano es de lo más torpe acometiendo tareas repetitivas: pronto le falla la concentración y comienza a tener descuidos. Los ordenadores programables, en cambio, pueden realizar la misma tarea muchas veces por segundo durante años y nunca se aburren (o, al menos, hasta hoy no se ha tenido constancia de ello) 
@@ -1177,8 +1177,8 @@ Observa que, en esta ocasión, ha sido más sencillo resolver el problema con un
 > En las [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/Referencias\|Referencias]] puedes ver el funcionamiento en pseudocódigo los bucles apartado de [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/Referencias#Tipos de bucles en pseudocódigo (MIENTRAS - WHILE)\|MIENTRAS (WHILE)]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/Referencias#Bucle DO - WHILE pseudocódigo\|DO - WHILE]] y [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/Referencias#Bucle PARA pseudocódigo (FOR)\|PARA (FOR)]] para pseudocódigo.
 > Para Java, puedes consultar el apartado [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/Referencias#Estructuras de control iterativas - bucles\|bucles]].
 
-[^1]: Hay que evitar el operador "==" en las condiciones de salida de los bucles, sobre todo si estamos trabajando con números reales.
 
+[^1]: Hay que evitar el operador "==" en las condiciones de salida de los bucles, sobre todo si estamos trabajando con números reales.
 
 # 5. Instrucciones de salto
 
@@ -2719,8 +2719,6 @@ Ejecuta el código **dos veces**: una sin el parámetro `-ea` y otra con él act
 
 [^1]:  Certificación de Calidad de Software. (s/f). AENOR. Recuperado el 28 de agosto de 2025, de [https://www.aenor.com/certificacion/empresas/tecnologias-de-la-informacion/producto-software](https://www.aenor.com/certificacion/empresas/tecnologias-de-la-informacion/producto-software)
 
-
-
 # 9. Depuración de programas
 
 ## 9.1. ¿Qué es depurar?
@@ -2873,7 +2871,6 @@ Fíjate en que el segundo error estaba oculto por el primero: con `i < 10`, la m
 > - **Corregir un error cada vez** y volver a probar.
 > - Cuando lo corrijas, **añadir una prueba** o una aserción (ver [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/8. Pruebas#8.6. Pruebas en la práctica: Aserciones\|8.6. Aserciones]]) que detecte ese error si vuelve a aparecer.
 
-
 # 10. Ejemplo integrador
 
 Hasta ahora hemos visto cada estructura por separado. En la práctica, cualquier programa real las **combina**: un bucle dentro de otro, una condición dentro de un bucle, un `try-catch` alrededor de una lectura… En este apartado vamos a construir un programa completo paso a paso, como lo haríamos en un proyecto.
@@ -2982,6 +2979,538 @@ Como el número es aleatorio, para probar con comodidad puedes fijarlo temporalm
 > [!WARNING]
 > La tabla deja al descubierto un comportamiento discutible: `0` y `101` se aceptan como intentos aunque estén fuera del rango. ¿Cómo lo modificarías para que no cuenten? Las pruebas sirven precisamente para descubrir estos casos.
 
+# 11. Buenas prácticas
+
+Que un programa **compile** y **parezca funcionar** no significa que esté bien hecho. Muchos errores solo aparecen en algunas ejecuciones (sobre todo si hay números aleatorios), y otras malas prácticas no provocan fallos hoy, pero hacen el código difícil de leer, de probar y de cambiar mañana.
+
+En este apartado repasamos los errores más frecuentes con lo visto en la unidad. Cada caso muestra el código **incorrecto** (❌), el **correcto** (✅) y el **porqué**.
+
+> [!TIP] Cómo usar este apartado
+> Antes de entregar un ejercicio o un examen, repasa la [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02-Estructuras de control. Calidad del software#11.7. Lista de comprobación\|lista de comprobación]] del final.
+
+## 11.1. Condicionales
+
+> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/3. Estructura selectiva (condicional)\|3. Estructura selectiva (condicional)]]
+
+### 11.1.1. Comparar `String` con `equals()`, nunca con \=\=
+
+El operador \=\= compara si dos variables apuntan al **mismo objeto**, no si tienen el mismo texto. A veces funciona por casualidad, y por eso es un error tan traicionero.
+
+```java
+// ❌ Puede dar false aunque el texto sea el mismo
+if (respuesta == "si") { ... }
+
+// ✅ Compara el contenido
+if (respuesta.equals("si")) { ... }
+
+// ✅ Si no importan mayúsculas ni minúsculas
+if (respuesta.equalsIgnoreCase("si")) { ... }
+```
+
+### 11.1.2. No comparar un `boolean` con `true` o `false`
+
+Una variable `boolean` ya **es** una condición.
+
+```java
+// ❌ Redundante
+if (encontrado == true) { ... }
+if (encontrado == false) { ... }
+
+// ✅
+if (encontrado) { ... }
+if (!encontrado) { ... }
+```
+
+### 11.1.3. No usar un `if` para devolver `true` o `false`
+
+```java
+// ❌
+if (edad >= 18) {
+    return true;
+} else {
+    return false;
+}
+
+// ✅ La propia condición ya es el resultado
+return edad >= 18;
+```
+
+### 11.1.4. Condiciones excluyentes: `else if`, no varios `if`
+
+Si solo puede cumplirse una de las condiciones, unos `if` independientes las evalúan **todas**, aunque ya se haya cumplido una, y pueden ejecutar más de un bloque por error.
+
+```java
+// ❌ Con nota = 9 se muestran «Notable» y «Sobresaliente»
+if (nota >= 7) {
+    System.out.println("Notable");
+}
+if (nota >= 9) {
+    System.out.println("Sobresaliente");
+}
+
+// ✅ Solo se ejecuta un bloque
+if (nota >= 9) {
+    System.out.println("Sobresaliente");
+} else if (nota >= 7) {
+    System.out.println("Notable");
+} else {
+    System.out.println("Otra nota");
+}
+```
+
+### 11.1.5. `switch` con `default`
+
+Un `switch` sin `default` ignora en silencio los valores no previstos.
+
+```java
+// ❌ Si opcion vale 7, no pasa nada y nadie se entera
+switch (opcion) {
+    case 1 -> alta();
+    case 2 -> baja();
+}
+
+// ✅
+switch (opcion) {
+    case 1 -> alta();
+    case 2 -> baja();
+    default -> System.out.println("Opción no válida.");
+}
+```
+
+## 11.2. Bucles
+
+> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/4. Estructura repetitiva (bucles)\|4. Estructura repetitiva (bucles)]]
+
+### 11.2.1. Elegir el bucle adecuado
+
+| Situación | Bucle |
+|---|---|
+| Se sabe **cuántas veces** se repite | `for` |
+| Se repite **mientras** se cumpla una condición, y puede no ejecutarse ninguna vez | `while` |
+| Se ejecuta **al menos una vez** (pedir un dato, generar un valor y comprobarlo…) | `do-while` |
+
+```java
+// ❌ Un while para algo que se repite un número fijo de veces
+int i = 0;
+while (i < 10) {
+    System.out.println(i);
+    i++;
+}
+
+// ✅
+for (int i = 0; i < 10; i++) {
+    System.out.println(i);
+}
+```
+
+### 11.2.2. Un valor que se usa varias veces, se guarda en una variable
+
+Cada llamada a un método que genera un valor aleatorio (o que lee del teclado) devuelve un valor **nuevo**. Si lo llamas varias veces en la misma vuelta, compruebas un valor, muestras otro y el bucle decide con un tercero.
+
+```java
+// ❌ Tres números distintos en cada vuelta
+do {
+    if (generarNumero() == secreto) {
+        System.out.println("Acierto: " + generarNumero());
+    }
+} while (generarNumero() != secreto);
+
+// ✅ Un solo número por vuelta
+int numero;
+do {
+    numero = generarNumero();
+    if (numero == secreto) {
+        System.out.println("Acierto: " + numero);
+    }
+} while (numero != secreto);
+```
+
+### 11.2.3. Evitar valores repetidos con un bucle
+
+Si varios valores aleatorios deben ser distintos, hay que **repetir la generación** mientras coincida con alguno de los anteriores. Generarlos sin más no lo garantiza.
+
+```java
+// ❌ n2 puede ser igual que n1
+int n1 = generarNumero();
+int n2 = generarNumero();
+
+// ✅
+int n1 = generarNumero();
+int n2;
+do {
+    n2 = generarNumero();
+} while (n2 == n1);
+```
+
+### 11.2.4. Rangos de aleatorios: incluir el máximo
+
+`Math.random()` devuelve un valor en $[0, 1)$, nunca 1. Para un entero entre `min` y `max`, **ambos incluidos**, hay que sumar 1 a la amplitud del rango.
+
+```java
+// ❌ Nunca sale max
+int n = (int) (Math.random() * (max - min)) + min;
+
+// ✅ Desde min hasta max, ambos incluidos
+int n = (int) (Math.random() * (max - min + 1)) + min;
+```
+
+### 11.2.5. Contadores: incrementar en el sitio correcto
+
+Un error típico es contar uno de menos (o de más): no contar el intento que acierta, o comprobar el máximo antes de incrementar.
+
+```java
+// ❌ El intento que acierta no se cuenta
+while (true) {
+    numero = generarNumero();
+    if (numero == secreto) {
+        break;
+    }
+    intentos++;
+}
+
+// ✅ Cada vuelta es un intento, acierte o no
+do {
+    numero = generarNumero();
+    intentos++;
+} while (numero != secreto);
+```
+
+> [!TIP] Prueba los límites
+> Si el máximo son 500 intentos, comprueba qué pasa en el intento 499, en el 500 y en el 501. Ver [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/8. Pruebas\|8. Pruebas]].
+
+### 11.2.6. No modificar la variable de control de un `for`
+
+En un `for`, la variable de control solo se cambia en la cabecera. Si la cambias dentro, el bucle se vuelve difícil de seguir.
+
+```java
+// ❌
+for (int i = 0; i < 10; i++) {
+    if (datos[i] < 0) {
+        i = 10;   // para salir
+    }
+}
+
+// ✅ Si el bucle puede acabar antes, usa un while con una condición clara
+int i = 0;
+boolean negativo = false;
+while (i < datos.length && !negativo) {
+    negativo = datos[i] < 0;
+    i++;
+}
+```
+
+### 11.2.7. Conmutadores con nombre claro
+
+Una variable `boolean` como condición de salida hace el bucle más legible que una condición larga repetida. Ver [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/4. Estructura repetitiva (bucles)#4.4.3. Conmutadores\|4.4.3. Conmutadores]].
+
+```java
+// ❌ ¿Qué significa esta condición?
+} while (!(n1 == s1 && n2 == s2) && c < 500);
+
+// ✅
+boolean encontrado = n1 == s1 && n2 == s2;
+...
+} while (!encontrado && intentos < INTENTOS_MAX);
+```
+
+## 11.3. Instrucciones de salto
+
+> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/5. Instrucciones de salto\|5. Instrucciones de salto]]
+
+### 11.3.1. Una sola forma de salir del bucle
+
+Mezclar `break` con la condición del bucle obliga a mirar en dos sitios para saber cuándo acaba. Si la condición del `while` nunca llega a decidir nada, sobra o está mal.
+
+```java
+// ❌ Dos salidas: el break y la condición
+do {
+    numero = generarNumero();
+    if (numero == secreto) {
+        break;
+    }
+    intentos++;
+} while (numero != secreto || intentos > MAX);
+
+// ✅ Una sola salida
+do {
+    numero = generarNumero();
+    intentos++;
+} while (numero != secreto && intentos < MAX);
+```
+
+> [!NOTE]
+> `break` no está prohibido: en un `switch` clásico es necesario, y a veces simplifica una búsqueda. Pero si puedes expresar la salida en la condición del bucle, hazlo.
+
+### 11.3.2. Cláusulas guardián en lugar de `if` anidados
+
+Ver [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/5. Instrucciones de salto#5.3.2. Cláusulas guardián\|5.3.2. Cláusulas guardián]].
+
+```java
+// ❌ Anidación profunda
+public static double dividir(double a, double b) {
+    if (b != 0) {
+        return a / b;
+    } else {
+        throw new ArithmeticException("División entre cero");
+    }
+}
+
+// ✅ Primero se descartan los casos no válidos
+public static double dividir(double a, double b) {
+    if (b == 0) {
+        throw new ArithmeticException("División entre cero");
+    }
+    return a / b;
+}
+```
+
+## 11.4. Excepciones
+
+> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/7. Excepciones\|7. Excepciones]]
+
+### 11.4.1. Capturar la excepción concreta
+
+`catch (Exception e)` captura **cualquier** error, también los que no esperabas (como un `NullPointerException` por un fallo tuyo), y los oculta.
+
+```java
+// ❌
+try {
+    n = sc.nextInt();
+} catch (Exception e) {
+    System.out.println("Error");
+}
+
+// ✅
+try {
+    n = sc.nextInt();
+} catch (InputMismatchException e) {
+    System.out.println("Debes escribir un número entero.");
+    sc.nextLine();   // descarta la entrada incorrecta
+}
+```
+
+### 11.4.2. No dejar un `catch` vacío
+
+Un `catch` vacío hace que el error desaparezca sin dejar rastro.
+
+```java
+// ❌
+} catch (InputMismatchException e) {
+}
+
+// ✅ Como mínimo, informa
+} catch (InputMismatchException e) {
+    System.out.println("Dato no válido: " + e.getMessage());
+}
+```
+
+### 11.4.3. `getMessage()` devuelve el texto, no lo muestra
+
+```java
+// ❌ El mensaje se obtiene y se pierde
+} catch (TiempoAgotadoException e) {
+    e.getMessage();
+}
+
+// ✅
+} catch (TiempoAgotadoException e) {
+    System.out.println("Motivo: " + e.getMessage());
+}
+```
+
+### 11.4.4. Capturar en `main`, no solo declarar `throws`
+
+Declarar `throws` en `main` no controla la excepción: solo la deja pasar, y el programa termina con la traza del error.
+
+```java
+// ❌ El programa se rompe si se lanza
+public static void main(String[] args) throws TiempoAgotadoException {
+    buscar();
+}
+
+// ✅
+public static void main(String[] args) {
+    try {
+        buscar();
+    } catch (TiempoAgotadoException e) {
+        System.out.println("Motivo: " + e.getMessage());
+    }
+}
+```
+
+### 11.4.5. Excepciones propias: pasar el mensaje a la clase base
+
+Una excepción propia debe **heredar de `Exception`** y pasar el mensaje a `super`. No debe mostrar nada por pantalla: eso le toca a quien la captura.
+
+```java
+// ❌ Ignora el mensaje recibido y escribe por pantalla
+public class TiempoAgotadoException extends Exception {
+    public TiempoAgotadoException(String mensaje) {
+        super("Error");
+        System.out.println("¡Se acabó el tiempo!");
+    }
+}
+
+// ✅
+public class TiempoAgotadoException extends Exception {
+    public TiempoAgotadoException(String mensaje) {
+        super(mensaje);
+    }
+}
+```
+
+### 11.4.6. Las excepciones no sustituyen a un `if`
+
+Si un caso se puede comprobar fácilmente antes, compruébalo. Ver [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/7. Excepciones#7.3. Excepciones poco excepcionales: un uso incorrecto de las excepciones\|7.3. Excepciones poco excepcionales]].
+
+```java
+// ❌ Usar la excepción para controlar el flujo normal
+try {
+    resultado = a / b;
+} catch (ArithmeticException e) {
+    resultado = 0;
+}
+
+// ✅
+if (b != 0) {
+    resultado = a / b;
+} else {
+    resultado = 0;
+}
+```
+
+## 11.5. Estilo
+
+> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/6. Reglas de estilo\|6. Reglas de estilo]]
+
+### 11.5.1. Constantes en lugar de números mágicos
+
+Un número suelto en el código no explica qué significa, y si cambia hay que buscarlo en todas partes.
+
+```java
+// ❌ ¿Qué son 65, 90 y 500?
+char letra = (char) generarAleatorio(65, 90);
+if (intentos >= 500) { ... }
+
+// ✅
+public static final int LETRA_MIN = 'A';
+public static final int LETRA_MAX = 'Z';
+public static final int INTENTOS_MAX = 500;
+
+char letra = (char) generarAleatorio(LETRA_MIN, LETRA_MAX);
+if (intentos >= INTENTOS_MAX) { ... }
+```
+
+Las constantes se declaran `static final`, fuera de los métodos, y se escriben en `MAYÚSCULAS_CON_GUIONES_BAJOS`.
+
+### 11.5.2. Nombres que expliquen qué guardan
+
+```java
+// ❌
+int c = 0;
+String s = generarFragmento();
+
+// ✅
+int totalIntentos = 0;
+String fragmento = generarFragmento();
+```
+
+Las variables de una letra solo son aceptables como índices de un bucle corto (`i`, `j`).
+
+### 11.5.3. No repetir código: reutilizar métodos
+
+Si ya tienes un método que hace algo, llámalo; no copies su código.
+
+```java
+// ❌ Repite lo que ya hace generarFragmento()
+String candidato = "" + (char) generarAleatorio(65, 90) + generarAleatorio(1, 9);
+
+// ✅
+String candidato = generarFragmento();
+```
+
+### 11.5.4. Respetar los parámetros y los mensajes pedidos
+
+Si el enunciado da la firma de un método o el texto exacto de un mensaje, respétalos: otras personas (y los programas de prueba) cuentan con ellos.
+
+```java
+// ❌ Parámetros en otro orden que el pedido
+public static int generarAleatorio(int max, int min) { ... }
+
+// ✅
+public static int generarAleatorio(int min, int max) { ... }
+```
+
+### 11.5.5. Formato
+
+Sangría coherente, una instrucción por línea y llaves siempre, aunque el bloque tenga una sola línea. En NetBeans, **Alt + Mayús + F** formatea el código.
+
+```java
+// ❌
+if (n > 0) System.out.println("Positivo"); else
+System.out.println("No positivo");
+
+// ✅
+if (n > 0) {
+    System.out.println("Positivo");
+} else {
+    System.out.println("No positivo");
+}
+```
+
+## 11.6. Documentación
+
+> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/6. Reglas de estilo#6.2.1. javadoc\|6.2.1. javadoc]]
+
+Documenta **la clase, las constantes y todos los métodos**, incluido `main`. Un `@param` o un `@return` vacío no documenta nada.
+
+```java
+// ❌
+/**
+ * @param min
+ * @param max
+ * @return
+ */
+public static int generarAleatorio(int min, int max) { ... }
+
+// ✅
+/**
+ * Genera un número entero aleatorio dentro de un rango.
+ *
+ * @param min valor mínimo (incluido)
+ * @param max valor máximo (incluido)
+ * @return un número entre min y max, ambos incluidos
+ */
+public static int generarAleatorio(int min, int max) { ... }
+```
+
+Si un método lanza una excepción, indícalo con `@throws`, explicando **cuándo** se lanza:
+
+```java
+/**
+ * ...
+ * @throws TiempoAgotadoException si se superan INTENTOS_MAX intentos
+ */
+```
+
+## 11.7. Lista de comprobación
+
+Antes de entregar, repasa:
+
+- [ ] Compila y lo he ejecutado **varias veces**, probando los casos límite.
+- [ ] Comparo los `String` con `equals()`.
+- [ ] Cada valor aleatorio o leído se guarda en una variable antes de usarlo varias veces.
+- [ ] Los rangos aleatorios incluyen el máximo.
+- [ ] Los contadores cuentan exactamente lo que deben (también el último intento).
+- [ ] Cada bucle tiene una sola forma clara de terminar.
+- [ ] Capturo excepciones concretas, sin `catch` vacíos, y muestro su mensaje.
+- [ ] Mis excepciones heredan de `Exception` y pasan el mensaje a `super`.
+- [ ] No hay números mágicos: uso constantes `static final`.
+- [ ] Los nombres explican qué guarda cada variable.
+- [ ] No repito código que ya está en un método.
+- [ ] Los mensajes y las firmas coinciden con el enunciado.
+- [ ] Clase, constantes y métodos tienen javadoc completo.
+- [ ] El código está formateado (Alt + Mayús + F).
 
 # Referencias - Material de refuerzo
 
@@ -3081,4 +3610,5 @@ Aula Informática. (2022k, abril 7). _Programación Java - Estructuras de contr
 > Aula Informática. (2022o, abril 11). _Programación Java - Ejercicios estructuras repetitivas III_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=IBFUqeixldk
 
 > Aula Informática. (2022p, abril 11). _Programación Java - Ejercicios estructuras repetitivas IV_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=3PAwC0byYw0
+
 
