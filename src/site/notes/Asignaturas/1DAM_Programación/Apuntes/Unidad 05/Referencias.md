@@ -1,5 +1,5 @@
 ---
-{"dg-publish":true,"dg-permalink":"/apuntes/1-dam-programacion/unidad-05/referencias/","permalink":"/apuntes/1-dam-programacion/unidad-05/referencias/","dg-note-properties":{"unidad":"[[Asignaturas/1DAM_Programación/Unidades/Unidad 05/Unidad 05 - Estructuras de almacenamiento]]","descripcion":"Aquí tienes distintas fuentes y referencias documentales para consultar, ahondar y aprender más sobre los temas que hemos tratado en esta unidad","orden":13}}
+{"dg-publish":true,"dg-permalink":"/apuntes/1-dam-programacion/unidad-05/referencias/","permalink":"/apuntes/1-dam-programacion/unidad-05/referencias/","dg-note-properties":{"unidad":"[[Asignaturas/1DAM_Programación/Unidades/Unidad 05/Unidad 05 - Estructuras de almacenamiento]]","descripcion":"Aquí tienes distintas fuentes y referencias documentales para consultar, ahondar y aprender más sobre los temas que hemos tratado en esta unidad","orden":16}}
 ---
 
 
@@ -148,10 +148,36 @@
 
 > Aula en la nube. (2023a, febrero 22). ***JAVA: Tipos enumerados*** ☕ DAM - DAW [Vídeo]. YouTube. https://www.youtube.com/watch?v=AkjbCun5kA8
 
-##
+## Operaciones agregadas (streams)
+
+### Oracle - Aggregate Operations
+
+* Oracle. (s. f.). **Aggregate Operations**. The Java Tutorials. https://docs.oracle.com/javase/tutorial/collections/streams/index.html
+
+### Oracle - Paquete java.util.stream
+
+* Oracle. (s. f.). **Package java.util.stream**. Java SE 21 & JDK 21 API Specification. https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html
+
+## XML y JSON
+
+### W3C - Extensible Markup Language (XML)
+
+* Bray, T., Paoli, J., Sperberg-McQueen, C. M., Maler, E. y Yergeau, F. (2008). **Extensible Markup Language (XML) 1.0 (Fifth Edition)**. W3C. https://www.w3.org/TR/xml/
+
+### Oracle - Paquete org.w3c.dom
+
+* Oracle. (s. f.). **Package org.w3c.dom**. Java SE 21 & JDK 21 API Specification. https://docs.oracle.com/en/java/javase/21/docs/api/java.xml/org/w3c/dom/package-summary.html
+
+### ECMA - The JSON Data Interchange Syntax
+
+* Ecma International. (2017). **ECMA-404: The JSON Data Interchange Syntax** (2.ª ed.). https://ecma-international.org/publications-and-standards/standards/ecma-404/
+
+### Google - Gson User Guide
+
+* Google. (s. f.). **Gson User Guide**. GitHub. https://github.com/google/gson/blob/main/UserGuide.md
 
 ---
 
-<p><span>⬅️ <strong>Anterior:</strong> <a class="internal-link" href="Asignaturas/1DAM_Programación/Apuntes/Unidad 05/Apéndice - los ficheros JAR.md" data-href="Asignaturas/1DAM_Programación/Apuntes/Unidad 05/Apéndice - los ficheros JAR.md" aria-label="Asignaturas/1DAM_Programación/Apuntes/Unidad 05/Apéndice - los ficheros JAR.md" data-tooltip-position="top" target="_blank" rel="noopener nofollow">Apéndice - los ficheros JAR</a> | 🏠 <strong>Unidad:</strong> <a class="internal-link" href="Asignaturas/1DAM_Programación/Unidades/Unidad 05/Unidad 05 - Estructuras de almacenamiento.md" data-href="Asignaturas/1DAM_Programación/Unidades/Unidad 05/Unidad 05 - Estructuras de almacenamiento.md" aria-label="Asignaturas/1DAM_Programación/Unidades/Unidad 05/Unidad 05 - Estructuras de almacenamiento.md" data-tooltip-position="top" target="_blank" rel="noopener nofollow">Unidad 05 - Estructuras de almacenamiento</a></span></p>
+<p><span>⬅️ <strong>Anterior:</strong> <a class="internal-link" href="Asignaturas/1DAM_Programación/Apuntes/Unidad 05/Referencias internas.md" data-href="Asignaturas/1DAM_Programación/Apuntes/Unidad 05/Referencias internas.md" aria-label="Asignaturas/1DAM_Programación/Apuntes/Unidad 05/Referencias internas.md" data-tooltip-position="top" target="_blank" rel="noopener nofollow">Referencias internas</a> | 🏠 <strong>Unidad:</strong> <a class="internal-link" href="Asignaturas/1DAM_Programación/Unidades/Unidad 05/Unidad 05 - Estructuras de almacenamiento.md" data-href="Asignaturas/1DAM_Programación/Unidades/Unidad 05/Unidad 05 - Estructuras de almacenamiento.md" aria-label="Asignaturas/1DAM_Programación/Unidades/Unidad 05/Unidad 05 - Estructuras de almacenamiento.md" data-tooltip-position="top" target="_blank" rel="noopener nofollow">Unidad 05 - Estructuras de almacenamiento</a></span></p>
 
 
