@@ -7,144 +7,7 @@
 maxLevel: 3
 ```
 
-# 1. Paquetes
-
-## 1.1 Los paquetes de Java
-
-Los paquetes, como vimos en la [[Asignaturas/1DAM_Programación/Apuntes/Unidad 03/6. Paquetes\|unidad 3]], son **agrupaciones de clases**. 
-
-El JDK de Java proporciona todos los paquetes estándar para hacer gran diversidad de tareas (entrada/salida, manejo de ficheros o bases de datos, creación de interfaces gráficos, etc) y, además, podemos usar paquetes de terceras partes o desarrollar los nuestros propios.
-
-Lo lógico es que **las clases de un paquete estén relacionadas de alguna manera**. Por ejemplo, en el paquete estándar `java.io` están todas las clases relativas a la entrada/salida de datos.
-
-Recordemos ahora algunas cosas importantes que ya dijimos sobre los paquetes:
-
-* Un paquete es un **conjunto de clases relacionadas** entre sí.
-
-* Un paquete puede contener **subpaquetes**.
-
-* La estructura de paquetes del JDK es **jerárquica**.
-
-* Para usar una clase de un paquete, tenemos dos modos:
-  * Utilizar la ruta entera, como `java.io.File`, cada vez que nos tengamos que referir a la clase `File`.
-  
-  * Importar el paquete con `import java.io.File`. A partir de entonces,  podemos referirnos a la clase `File` directamente, sin anteponer toda la ruta.
-  
-* Cuando nos referimos a una clase de un paquete (salvo que se haya importado el paquete) hay que especificar el paquete (y subpaquete si es necesario) al que pertenece. Por ejemplo: `java.io` es un **paquete**, y `java.io.File` se refiere concretamente a la **clase `File` de ese paquete**. 
-
-* Los paquetes **permiten reducir los conflictos con los nombres** puesto que dos clases que se llaman igual, si pertenecen a paquetes distintos, no deberían de dar problemas. 
-
-* Los paquetes **permiten proteger ciertas clases no públicas** al acceso desde fuera del mismo. Esto lo veremos en detalle más adelante, al hablar de visibilidad. 
-
-## 1.2 Cómo crear un paquete
-
-Vamos a ver cómo se crea un paquete mediante un ejemplo muy simple. La idea es reunir en un paquete dos clases y llamarlas desde otro programa para comprobar que todo funciona. 
-
-### Paso 1. Crear un subdirectorio dentro del directorio de trabajo
-Lo llamaremos, por ejemplo, `geometria`. Dentro de este subdirectorio crearemos otros, destinados a los subpaquetes de nuestro paquete. Vamos a crear ahora uno llamado `triangulo`. 
-
-Por lo tanto, dentro de tu directorio de trabajo, tienes que crear un subdirectorio Utilidades, y, dentro de éste,  otro llamado prueba.
-
-> [!warning] Importante 
-> Es necesario **conservar esta estructura de directorios** para que los paquetes funcionen correctamente.
-
-### Paso 2. Escribir el código de las clases 
-
-En el directorio `geometria/triangulo`, vamos a crear las clases `Equilatero` y `Isosceles`. 
-
-```java
-// Equilatero.java
-package geometria.triangulo;
-
-public class Equilatero {
-    public void saludar() {
-        System.out.println("Hola, soy un triángulo equilátero");
-    }
-}
-```
-
-```java
-// Isosceles.java
-package geometria.triangulo;
-
-public class Isosceles {
-    public void saludar() {
-        System.out.println("Hola, soy un triángulo isósceles");
-    }
-}
-```
-
-Observa que la instrucción `package`, la primera de ambos archivos, señala que estas clases **pertenecen al paquete `geometria.triangulo`**. 
-Para hacer uso de estas clases desde una tercera clase que no esté en ese paquete, bastará con escribir algo como esto:
-
-```java
-// Test.java
-import geometria.triangulo.Equilatero;
-import geometria.triangulo.Isosceles;
-
-public class Test {
-    public static void main(String[] args) {
-        Equilatero e = new Equilatero();
-        Isosceles i = new Isosceles();
-        e.saludar();
-        i.saludar();
-    }
-}
-```
-
-Como podemos apreciar en las dos primeras líneas del código anterior, estamos importando las clases `Equilatero` e `Isosceles` del paquete `geometria.triangulo`. Al hacerlo, podemos usar ambas clases en esta clase `Test`.
-
-También podríamos importar de esta otra manera:
-
-```java
-import geometria.triangulo.*;
-
-public class Test {
-    public static void main(String[] args) {
-        Equilatero e = new Equilatero();
-        Isosceles i = new Isosceles();
-        e.saludar();
-        i.saludar();
-    }
-}
-```
-
-Fíjate en cómo se importa el paquete (el **asterisco** al final indica **“importar TODAS las clases** del paquete `geometria.triangulo`) y cómo, a partir de entonces, puede usarse **cualquier clase del paquete** (como `Equilatero`, `Isosceles` y **cualquier otra** que se encuentre en dicho paquete). 
-
-El código de esta clase `Test` debe estar situado en el directorio de trabajo, no en los subdirectorios del paquete.
-
-### Paso 3. Compilar y probar el paquete 
-
-Una vez creado el código fuente necesario, lo compilaremos, como siempre, con `javac` o con nuestro IDE preferido. Obviamente, la forma de proceder será distinta en cada caso.
-
-> [!note] Te recomendamos... 
-> Como siempre, **te recomendamos que hagas la compilación directamente con `javac` desde la línea de comandos las primeras veces**: es la forma **más lenta**, pero también la que te proporciona **mayor control** sobre lo que ocurre y la que te permite comprender bien la forma en la que trabaja el compilador de java.
-
-Para compilar las clases de un paquete desde la consola de texto, debes situarte en el directorio de trabajo (NO en el directorio del paquete, sino más arriba, en el directorio padre). Una vez allí, puedes compilar las clases con:
-
-```bash
-~$ javac geometria/triangulo/Equilatero.java
-~$ javac geometria/triangulo/Isosceles.java
-```
-
-> [!warning] Importante
-> No olvides cambiar la barra `/` por `\` en sistemas Windows.
-
-Después de depurar los posibles errores de escritura, ejecutaremos `Test.class` desde la línea de comandos, y el resultado debería ser `"Hola, soy un triángulo equilátero"` seguido de `"Hola, soy un triángulo isósceles"`. 
-
-Si algo falla, asegúrate de tener bien definida la variable `CLASSPATH`, que debe apuntar al directorio donde se encuentra el paquete o, como alternativa, utiliza la opción `-cp` de la línea de comandos al ejecutar el programa con el comando java. Todo esto se explicó en la unidad 2, de modo que es un buen momento para revisarlo si no sabes de qué estamos hablando.
-
-Si vas a compilar el paquete con un IDE, la forma de hacerlo dependerá, lógicamente, del IDE que utilices. Por ejemplo, en **Netbeans**[^netbeans] puedes iniciar un nuevo proyecto. Puede ser “Java Library” si quieres crear solo los paquetes (sin aplicación ejecutable), o una aplicación Java convencional. Luego, al añadir archivos fuente, eliges la opción “Java package”. **Netbeans** se encargará de crear los directorios correspondientes en el lugar correcto, y de indicar el `package` adecuado en el código fuente de cualquier clase que crees dentro del paquete. También se encargará de compilarlo y ejecutarlo todo como es debido.
-
-Aunque estos detalles pueden cambiar, el procedimiento básico será el mismo con cualquier otro IDE. 
-
-[^netbeans]: NetBeans, A. (s. f.). **_Welcome to Apache NetBeans_**. https://netbeans.apache.org/
-
-
-<iframe width="560" height="315" src="https://www.youtube.com/embed/J1PmA7J3aUA?si=dOiuuwCU8-mIBH2N" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-
-
-# 2. Las clases en OOP - divide y vencerás
+# 1. Las clases en OOP - divide y vencerás
 
 Las clases son las estructuras que permiten a los programadores hacer razonablemente efectiva la aspiración más deseada de los primeros programadores de los años 50: divide y vencerás.
 
@@ -155,7 +18,7 @@ Las clases son las estructuras que permiten a los programadores hacer razonablem
 
 Sí, ya lo sé: sigues sin entender ni papa 😒. Sigue leyendo un poco más y verás como se hace la luz.
 
-## 2.1. Fregonas eléctricas
+## 1.1. Fregonas eléctricas
 
 Imagina a un empresario autónomo que un día tiene la feliz idea de fabricar y vender, digamos, fregonas eléctricas. En realidad son fregonas normales a las que acopla un pequeño motor eléctrico en el garaje de su casa donde ha montado un taller artesanal.
 
@@ -185,7 +48,7 @@ Las clases, como los talleres, tienen una serie de **atributos** que los describ
 
 Así funciona la programación orientada a objetos. Acuérdese de las fregonas eléctricas, por favor, cuando esté diseñando su próximo programa.
 
-## 2.2 Pautas para el diseño de clases
+## 1.2 Pautas para el diseño de clases
 
 Ya hemos estirado suficientemente nuestro ejemplo de las fregonas eléctricas. Volvamos al mundo real y digamos, más formalmente, que, en la programación orientada a objetos, las clases permiten a los programadores abstraer el problema a resolver, descomponiéndolo en partes más simples que ocultan los datos y la manera en la que estos se manejan para llegar a sus soluciones parciales.  
 
@@ -219,7 +82,7 @@ Con las aplicaciones pequeñas, como las que vamos a trabajar en los próximos m
 > [!info]  
 > Este es un buen punto de partida. En **Entornos de Desarrollo** verás algunas cosas más sobre diseño de software con clases, pero no mucho. Para profundizar en esto, necesitarás cursar una carrera universitaria o forjarte una carrera profesional de muchos años y aprender de los que ya saben.  
 
-## 2.3. Niveles de acceso a los miembros de una clase
+## 1.3. Niveles de acceso a los miembros de una clase
 
 En Java hay varios niveles de acceso a los miembros de una clase:
 
@@ -235,7 +98,7 @@ Cada vez que se declara un miembro de clase (atributo o método), hay que indica
 
 El conjunto de miembros de una clase declarados como públicos y protegidos constituyen su **interfaz**, es decir, es la parte de muestran al resto de la aplicación. Cualquier modificación interna de la clase no debería afectar nunca a su interfaz, de manera que el funcionamiento del resto de la aplicación no se vea alterado porque tengamos que alterar una línea de código de una de las clases.
 
-## 2.4. Niveles de acceso a una clase
+## 1.4. Niveles de acceso a una clase
 
 También se puede controlar el nivel de acceso a una clase, declarándola como pública o como privada. En el primer caso, cualquier otra clase puede usarla, por ejemplo, para instanciar objetos. En el segundo, sólo podrán hacerlo otras clases de su propio paquete. 
 
@@ -259,7 +122,7 @@ class unaClase {
 }
 ```
 
-## 2.5. Los objetos `this` y `super`
+## 1.5. Los objetos `this` y `super`
 
 La palabra **`this`** es una palabra reservada de Java. Esto quiere decir que no puedes usarla como identificador de variable, constante, método o clase. 
 
@@ -288,9 +151,9 @@ class NaveEspacial {
 }
 ```
 
-El **objeto `super`** es parecido a **`this`**, pero no se refiere al objeto actual, sino a la **superclase o clase madre** del objeto. Veremos más sobre superclases, clases madre y herencia [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/8. Herencia\|más adelante]] en esta unidad. 
+Existe también la palabra reservada **`super`**, parecida a `this` pero referida a la clase madre. La veremos en [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/7. Acceso a la superclase\|7. Acceso a la superclase]], después de estudiar la herencia.
 
-## 2.6. La clase `Object`
+## 1.6. La clase `Object`
 
 La clase `Object` es la **raíz de la jerarquía de clases** de Java.  
 
@@ -327,9 +190,10 @@ Pues bien, la clase `Object`, la madre de todas las clases de Java, dispone de v
 
 * **`finalize()`**: para borrar definitivamente el objeto y liberar los recursos que ocupaba (generalmente, memoria). Es invocado automáticamente por el recolector de basura de la JVM y nosotros no tenemos que hacer nada con él. Véase el apartado sobre destructores al final de este tema para más información.
 
-# 3. ¿De clase o de instancia?
+# 2. ¿De clase o de instancia?
 
-## 3.1. Atributos de clase y variables globales
+
+## 2.1. Atributos de clase y variables globales
 
 En Java no existen las variables globales, ese invento demoníaco con el que nos tientan algunos lenguajes de programación prometiéndonos resolver los problemas de forma fácil y cómoda y que acaban siendo como el bloque de hormigón que los gángsters de Chicago ataban al pie de sus víctimas antes de darles una zambullida en las aguas heladas del lago Michigan. 
 
@@ -390,7 +254,7 @@ Nave1: naves = 1, vidas = 1
 Nave2: naves = 2, vidas = 1
 ```
 
-## 3.2. Métodos de clase
+## 2.2. Métodos de clase
 
 Del mismo modo que existen los atributos de clase y los atributos de instancia, nos encontraremos con los métodos de clase (métodos `static`) y los métodos de instancia. 
 
@@ -411,11 +275,293 @@ Otros ejemplos son los métodos de la clase `Math` (técnicamente hablando, `jav
 Como habrás deducido de todos estos ejemplos, para invocar un método estático no usaremos un objeto, sino el propio nombre de la clase seguido del nombre del método (como en `Math.random()`).
 
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/50BGfBbiPeY?si=mRSSAXDwUO9MSk8o" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+> Aula Informática. (2022u, mayo 8). _Programación Java - Programación Orientada a Objetos - Atributos, métodos y bloques estáticos_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=50BGfBbiPeY
 
+# 3. Constructores
+
+## 3.1. Constructores
+
+Ya conoces los constructores: esos métodos que se llaman igual que la clase y que **se ejecutan automáticamente al crear un objeto** de esa clase, y que suelen usarse para asignar un valor inicial al estado de la misma (es decir, a sus variables miembro).
+
+Ahora vamos a citar algunas peculiaridades adicionales de los constructores: 
+
+* **No pueden ser `static`**. No tendría sentido, puesto que los métodos `static` se ejecutan sin crear objeto alguno, y el constructor se ejecuta precisamente al crear un objeto de la clase. Tampoco pueden ser `abstract`, `final`, `native` o `synchronized`, que son palabrejas que aún no conoces pero que ya irán llegando. En resumen, el constructor no admite ninguno de estos modificadores. 
+
+* **Suelen ser `public`**. Si son `private`, no se podrán crear objetos desde fuera de la clase, lo cual no tiene sentido (aparentemente)[^singleton].
+  > [!info] 
+  > Si son `protected`, se podrán crear objetos de la clase desde otras clases del mismo paquete o desde sus subclases en ese u otro paquete (aunque solo con `super(...)`), pero esto lo veremos en el apartado [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/6. Herencia\|6. Herencia]]. 
+
+* **Si no se define ninguno, el compilador añade un constructor por defecto**, sin parámetros, que solo llama al constructor de la superclase (`super()`). Los atributos que no se inicialicen tendrán su valor por defecto: `0` los numéricos, `false` los `boolean`, el carácter NUL (`'\u0000'`) los `char` y `null` cualquier objeto, **incluidos los `String`**.
+
+* **Pueden sobrecargarse**. Esto ya lo hemos experimentado: un constructor puede parametrizarse y otro no. O pueden parametrizarse de distinta manera, inicializando el objeto de modo distinto según cada caso. 
+
+## 3.2. Asignación de objetos
+
+Cuando se asigna un objeto a otro, lo que Java hace realmente es **asignar las direcciones de memoria**. 
+
+Ten siempre presente que un objeto, como cualquier otra variable, es en realidad una referencia a una cierta dirección de memoria donde se almacena la información de esa variable.  
+
+Si una variable `x` es, digamos, un entero de 32 bits, ocupará 4 bytes en la memoria. El sistema le asigna una posición, por ejemplo la `567c8`, y reserva los cuatro bytes siguientes a partir de esa posición para uso y disfrute de esa variable. Así que `x` ocupará las posiciones `567c8`, `567c9`, `567ca` y `567cb`. 
+
+En esos 4 bytes caben exactamente los 32 bits de la variable `x`, por lo que podemos decir que, en realidad, "variable x" es una forma resumida y conveniente de decir "*posiciones de memoria 567c8, 567c9, 567ca y 567cb*". ¡Para un programador sería un follón tener que referirse de este último modo a las variables! 
+
+Cuando asignamos la variable `x` a otra variable entera, llamémosla `y`, lo que Java hace es consultar el valor almacenado en las posiciones de memoria `567c8` y siguientes, y lo copia en las posiciones de la variable `y`, que serán otras diferentes. Lo que ocurre, por lo tanto, es que se asigna el valor de `x` a la variable `y`. 
+
+**Pero con los objetos es distinto**. Como sucedía con el paso de parámetros, cuando se asigna un objeto a otro no se copian sus valores, sino que se asigna la dirección de memoria de un objeto al otro. 
+
+Así, imagina un objeto `p` de tipo `Persona`. Este objeto ocupará más de 32 bits (tiene que almacenar todas sus variables miembro - atributos - y todo su código - métodos -). Supongamos que ocupa 200 bytes, por decir algo, y que el sistema le asigna la dirección 10037. Esto significa que el objeto `p` ocupará la dirección `10037` de memoria y las 199 siguientes, es decir, de la `10037` a la `100ff`. 
+
+![ud04_objeto_en_menoria_01.png](/img/user/adjuntos/1DAM_Programacion/Unidad_04/ud04_objeto_en_menoria_01.png)
+
+Ahora imagina otro objeto de tipo persona llamado `p2`, y que hacemos lo siguiente:
+
+```java
+p2 = p;
+```
+
+Lo que ocurre tras esta asignación no es que los atributos de `p` se copien uno a uno en `p2`, sino que *la dirección de `p` se copia en `p2`*. Así que no importa cual fuera la dirección de `p2` antes de la asignación, ni los valores de sus atributos. **Todo eso se pierde en el limbo de la memoria**. Ahora `p2` apuntará al mismo lugar que `p`, la dirección `10037`, y, por lo tanto, a todos los efectos, será *igual* que `p`. Los cambios en `p2` se reflejarán en `p`, y viceversa, porque en realidad son el mismo objeto. 
+
+![ud04_objeto_en_menoria_02.png](/img/user/adjuntos/1DAM_Programacion/Unidad_04/ud04_objeto_en_menoria_02.png)
+
+> [!abstract] Resumiendo 
+> * En las **asignaciones de tipos de datos simples o primitivos**, **se copia el valor** de una variable en la otra.
+> * En las **asignaciones de objetos**, **se copia la referencia** (dirección de memoria) de un objeto en el otro.
+
+Obsérvalo con este ejemplo:
+
+```java
+class Persona {
+    private String nombre;
+    
+    public String getNombre() {  
+        return nombre;
+    }
+    
+    public void setNombre(String nombre) {  
+        this.nombre = nombre;
+    }  
+} 
+
+public class Test {  
+    public static void main(String[] args) {  
+        Persona p1 = new Persona();
+        Persona p2 = new Persona();
+        p1.setNombre("Anselmo");
+        p2.setNombre("Santiago");
+        System.out.println("El nombre de p1 es:" + p1.getNombre());
+        System.out.println("El nombre de p2 es:" + p2.getNombre());
+        
+        p2 = p1;
+        System.out.println("Después de hacer p2 = p1:");
+        System.out.println("El nombre de p1 es:" + p1.getNombre());
+        System.out.println("El nombre de p2 es:" + p2.getNombre());
+        
+        p2.setNombre("Ana");
+        System.out.println("Después cambiar el nombre de p2:");
+        System.out.println("El nombre de p1 es:" + p1.getNombre());
+        System.out.println("El nombre de p2 es:" + p2.getNombre());
+    }   
+}
+```
+
+La salida por pantalla de este programa será:
+
+```
+El nombre de p1 es: Anselmo  
+El nombre de p2 es: Santiago  
+Después de hacer p2 = p1:  
+El nombre de p1 es: Anselmo  
+El nombre de p2 es: Anselmo  
+Después de cambiar el nombre de p2:  
+El nombre de p1 es: Ana  
+El nombre de p2 es: Ana
+```
+
+Al asignar `p2 = p1` hemos igualado sus posiciones de memoria, y cualquier cambio en uno implica un cambio en el otro. Desde ese momento, en realidad los dos objetos han pasado a ser el mismo. 
+
+## 3.3. Constructor copia
+
+Pero esta sección iba sobre constructores y destructores, ¿no? ¿Qué tiene que ver la asignación de objetos con los constructores? 
+
+Bien, a veces es posible que, al hacer `p2 = p1` y cosas por el estilo, quieras que, en realidad, los valores de `p1` se copien en `p2`, y no que los dos objetos pasen a ser el mismo, ¿verdad? Vamos, que se comporten igual que las variables simples. 
+
+Para estos casos se utiliza un constructor especial llamado **constructor copia**. Se trata de un constructor que copia los valores de un objeto en otro del mismo tipo. Por lo tanto, el constructor recibirá como parámetro una variable del tipo de su propia clase. 
+
+Vamos a añadir un constructor copia a nuestra clase Persona:
+
+```java
+class Persona {  
+  private String nombre;
+
+  public Persona (Persona p) { // Constructor copia  
+    this.nombre = p.getNombre();
+  }
+
+  public String getNombre() {  
+    return nombre;
+  }
+
+  public void setNombre(String nombre) {  
+    this.nombre = nombre;
+  }  
+}
+```
+
+Mira el constructor. Recibe como parámetro otra persona, y obtiene el valor de sus atributos (solo uno, porque nuestra clase solo tiene uno, pero podrían ser más) para asignarlos a sus propios atributos. 
+
+No es difícil imaginarse cómo podríamos ahora copiar los datos de una persona en otra sin igualar los objetos:
+
+```java
+public class Test {  
+  public static void main(String[] args) {  
+    Persona p1 = new Persona();
+    Persona p2 = new Persona(p1); // Aquí usamos el constructor copia
+    System.out.println("El nombre de p1 es:" + p1.getNombre());
+    System.out.println("El nombre de p2 es:" + p2.getNombre());
+    
+    p2.setNombre("Ana");
+    System.out.println("Después cambiar el nombre de p2:");
+    System.out.println("El nombre de p1 es:" + p1.getNombre());
+    System.out.println("El nombre de p2 es:" + p2.getNombre());
+  }   
+}
+```
+
+La salida ahora demuestra que los objetos `p1` y `p2` siguen siendo independientes a pesar de que al principio compartan los valores de sus atributos:
+
+```
+El nombre de p1 es: Anselmo   
+El nombre de p2 es: Anselmo   
+Después de cambiar el nombre de p2:   
+El nombre de p1 es: Anselmo   
+El nombre de p2 es: Ana
+```
+
+## 3.4. Inicializadores static
+
+Para acabar de complicar la cosa, están los **inicializadores**. 
+
+Los inicializadores no son constructores. No se ejecutan al crear un objeto de la clase, sino que se ejecutan *una y solo una vez*, en la primera ocasión en la que se utiliza la clase. 
+
+Los inicializadores `static` tienen estas características: 
+
+* No pueden devolver ningún valor. 
+* No tienen nombre. No pueden ser invocados. 
+* Pueden usar bloques `try-catch` 
+* Pueden existir varios, pero siempre se ejecutarán en el orden en el que estén escritos.
+* Solo pueden inicializar variables `static` de la clase o invocar métodos `static`. 
+
+¿Y para qué demonios sirve esto? Bueno, es habitual que quieras dar un valor inicial a los atributos static de una clase, ¿no? Con los tipos primitivos eso no es un problema: se le asigna un valor junto a la declaración y listo. Pero con los objetos complejos puede ser más complicado, más que nada porque la asignación puede fallar. 
+
+Es recomendable asignar esos objetos dentro de inicializadores para poder gestionar los errores con bloques `try-catch`.
+
+Por lo demás, vamos a ser sinceros: no es algo que vayas a usar por ahora. Pero están relacionados con los constructores, y éste era el sitio para hablar de ellos, y eso es lo que hemos hecho. 
+
+¿Que aún así quieres ver el aspecto que tiene un inicializador estático? Vale. Aquí lo tienes:
+
+```java
+class Ejemplo {  
+    static int a;
+    int b;
+    
+    public Ejemplo() {  
+        b = a * 2;
+        System.out.println("Valor de a: " + a + ". Valor de b: " + b);
+    }
+
+    /*
+     Este es el inicializador static. Se ejecutará antes de cualquier
+     instanciación de la clase Ejemplo y, por tanto, antes que el
+     constructor.
+     */
+    static {
+        a = 1;
+    }
+}
+```
+
+> [!TIP] ¿Siguen usándose?
+> Los inicializadores `static` **no están obsoletos**: son Java válido y actual. Pero hoy se usan poco, porque casi siempre hay una alternativa más clara:
+>
+> * **Colecciones constantes**: desde Java 9, `List.of()`, `Set.of()` y `Map.of()` crean la colección en una sola línea, sin necesidad de un bloque `static` lleno de `add` o `put`.
+>
+>   ```java
+>   static final Map<String, Integer> DIAS_MES = Map.of("enero", 31, "febrero", 28, "marzo", 31);
+>   ```
+>
+> * **Cálculos de varios pasos**: un método `private static` que devuelve el valor. Tiene nombre, se lee mejor y se puede probar por separado.
+>
+>   ```java
+>   static final int[] CUADRADOS = calcularCuadrados(10);
+>
+>   private static int[] calcularCuadrados(int n) {
+>       int[] tabla = new int[n];
+>       for (int i = 0; i < n; i++) {
+>           tabla[i] = i * i;
+>       }
+>       return tabla;
+>   }
+>   ```
+>
+> Reserva el bloque `static { }` para lo que se hace **una sola vez al cargar la clase** y no cabe en una expresión. Por ejemplo, cuando la inicialización puede lanzar una excepción comprobada que hay que capturar con `try-catch`:
+>
+> ```java
+> import java.net.URI;
+> import java.net.URISyntaxException;
+>
+> class Conexion {
+>     static final URI SERVIDOR;
+>
+>     static {
+>         try {
+>             // El constructor de URI lanza URISyntaxException (comprobada)
+>             SERVIDOR = new URI("https://apuntesdamdaw.vercel.app");
+>         } catch (URISyntaxException e) {
+>             // Sin el servidor la clase no puede funcionar: se detiene la carga
+>             throw new ExceptionInInitializerError(e);
+>         }
+>     }
+> }
+> ```
+>
+> Con `static final URI SERVIDOR = new URI("…");` el código no compilaría, porque en una declaración no se puede capturar la excepción. Si la URI es incorrecta, el bloque lanza `ExceptionInInitializerError`, el error que usa Java cuando falla la inicialización de una clase.
+>
+> ¿Y por qué no hacerlo en el constructor? Porque el constructor se ejecuta **una vez por cada objeto**, y un atributo `static final` es **de la clase**: solo puede asignarse una vez y debe tener valor aunque no se haya creado ningún objeto (`Conexion.SERVIDOR`). Por eso, asignarlo en el constructor da un error de compilación. Si el atributo fuera **de instancia** (sin `static`), entonces sí: el `try-catch` iría en el constructor. En resumen: **lo que es de la clase, en el bloque `static`; lo que es de cada objeto, en el constructor**.
+
+## 3.5. Destructores
+
+En Java **no existen los destructores**. Fin de la sección. 
+
+Bueno, explíquemoslo un poco. Los destructores son comunes en otros lenguajes orientados a objetos, en particular en C++. Se encargan de **liberar los recursos** que el objeto está ocupando antes de que éste deje de existir (por ejemplo, cerrar un archivo abierto, o una conexión con una base de datos, un una zona de memoria reservada). Son invocados automáticamente cuando la variable del objeto va a dejar de existir. 
+
+Los destructores, en C++, dejan bajo la responsabilidad del programador la liberación de recursos y los programadores, como todas las personas, a veces somos muy irresponsables. 
+
+En Java existe un mecanismo automático, el **recolector de basura** (*garbage collector*) que se encarga de ir liberando los recursos que ocupaban los objetos que ya no existen, así que, en principio, no hay ninguna necesidad de programar métodos destructores. 
+
+> [!info] Hace años... 
+> Existía un "pseudodestructor" en Java. Era el método `finalize()`. Si en tu clase ponías un método `finalize()`, Java lo invocaba cuando el recolector de basura se ponía en marcha. Es decir, que este método **no forzaba la ejecución del recolector de basura**. Sólo lo solicitaba a la JVM.
+> El recolector es un proceso automático y, realmente, el programador no tienen ni idea de cuándo va actuar, aunque había una forma de provocarlo:
+> ```java
+> // Sugerir la ejecución del recolector de basura
+> System.runFinalization();
+> System.gc();	// gc = Garbage Collector
+> ```
+> El método `finalize()` fue declarado **obsoleto** (`deprecated`) en Java 9 y pasó al estado de **desaprobación terminal** (`deprecated for removal`) en Java 18.
+> 
+> Los motivos eran varios y en todos los casos era por degradación del rendimiento:
+> - No se garantizaba su ejecución y, si lo hacía, era impredecible.
+> - Muchos recursos y streams (gestores de archivos, conexiones a bases de datos, sockets, etc.) podían quedarse abiertos si `finalize()` no se ejecutaba o lo hacía tarde.
+> - Y así, un largo etcétera.
+> 
+> Al eliminar esta opción, se recomendó el uso de otros recursos como el `try-with-resources`, que veremos más adelante.
+
+Así que reafirmamos nuestra afirmación inicial. **En Java no existen los destructores**.
+
+> Aula Informática. (2022t, mayo 3). _Programación Java - Programación Orientada a Objetos - Constructores y valores por defecto_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=BBKf08kojuA
+
+[^singleton]:  Hay un patrón de diseño que usa constructores privados: el patrón [Singleton](https://refactoring.guru/es/design-patterns/singleton).
 
 # 4. ¿Por valor o por referencia?
-
 
 El paso de parámetros, o comunicación de datos del algoritmo invocante al método invocado, puede hacerse mediante dos métodos:
 
@@ -534,453 +680,154 @@ Ahora el paso como parámetro del objeto `p` ha funcionado *como si* estuviese p
 
 * **El paso por referencia es bidireccional**, es decir, permite que el algoritmo principal y el método intercambien información a través de los parámetros. Hay que tener mucho cuidado con esto porque aumenta el acoplamiento de los métodos. Es decir, si sucede algo incorrecto en uno, puede acabar afectando al funcionamiento del otro.
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/GLFm1Ev3U-c?si=gKVKhFmYj5PSBwdA" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+> Aula Informática. (2022y, mayo 6). _Programación Java - Programación Orientada a Objetos - Paso por referencia_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=GLFm1Ev3U-c
 
+# 5. Paquetes
 
-# 5. Constructores
+## 5.1 Los paquetes de Java
 
-## 5.1. Constructores
+Los paquetes, como vimos en la [[Asignaturas/1DAM_Programación/Apuntes/Unidad 03/6. Paquetes\|unidad 3]], son **agrupaciones de clases**. 
 
-Ya conoces los constructores: esos métodos que se llaman igual que la clase y que **se ejecutan automáticamente al crear un objeto** de esa clase, y que suelen usarse para asignar un valor inicial al estado de la misma (es decir, a sus variables miembro).
+El JDK de Java proporciona todos los paquetes estándar para hacer gran diversidad de tareas (entrada/salida, manejo de ficheros o bases de datos, creación de interfaces gráficos, etc) y, además, podemos usar paquetes de terceras partes o desarrollar los nuestros propios.
 
-Ahora vamos a citar algunas peculiaridades adicionales de los constructores: 
+Lo lógico es que **las clases de un paquete estén relacionadas de alguna manera**. Por ejemplo, en el paquete estándar `java.io` están todas las clases relativas a la entrada/salida de datos.
 
-* **No pueden ser `static`**. No tendría sentido, puesto que los métodos `static` se ejecutan sin crear objeto alguno, y el constructor se ejecuta precisamente al crear un objeto de la clase. Tampoco pueden ser `abstract`, `final`, `native` o `synchronized`, que son palabrejas que aún no conoces pero que ya irán llegando. En resumen, el constructor no admite ninguno de estos modificadores. 
+Recordemos ahora algunas cosas importantes que ya dijimos sobre los paquetes:
 
-* **Suelen ser `public`**. Si son `private`, no se podrán crear objetos desde fuera de la clase, lo cual no tiene sentido (aparentemente)[^singleton].
-  > [!info] 
-  > Si son `protected`, se podrán crear objetos de la clase desde otras clases del mismo paquete o desde sus subclases en ese u otro paquete (aunque solo con `super(...)`), pero esto lo veremos en el apartado [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/8. Herencia\|8. Herencia]]. 
+* Un paquete es un **conjunto de clases relacionadas** entre sí.
 
-* **Si no se define ninguno, el compilador añade un constructor por defecto**, sin parámetros, que solo llama al constructor de la superclase (`super()`). Los atributos que no se inicialicen tendrán su valor por defecto: `0` los numéricos, `false` los `boolean`, el carácter NUL (`'\u0000'`) los `char` y `null` cualquier objeto, **incluidos los `String`**.
+* Un paquete puede contener **subpaquetes**.
 
-* **Pueden sobrecargarse**. Esto ya lo hemos experimentado: un constructor puede parametrizarse y otro no. O pueden parametrizarse de distinta manera, inicializando el objeto de modo distinto según cada caso. 
+* La estructura de paquetes del JDK es **jerárquica**.
 
-## 5.2. Asignación de objetos
+* Para usar una clase de un paquete, tenemos dos modos:
+  * Utilizar la ruta entera, como `java.io.File`, cada vez que nos tengamos que referir a la clase `File`.
+  
+  * Importar el paquete con `import java.io.File`. A partir de entonces,  podemos referirnos a la clase `File` directamente, sin anteponer toda la ruta.
+  
+* Cuando nos referimos a una clase de un paquete (salvo que se haya importado el paquete) hay que especificar el paquete (y subpaquete si es necesario) al que pertenece. Por ejemplo: `java.io` es un **paquete**, y `java.io.File` se refiere concretamente a la **clase `File` de ese paquete**. 
 
-Cuando se asigna un objeto a otro, lo que Java hace realmente es **asignar las direcciones de memoria**. 
+* Los paquetes **permiten reducir los conflictos con los nombres** puesto que dos clases que se llaman igual, si pertenecen a paquetes distintos, no deberían de dar problemas. 
 
-Ten siempre presente que un objeto, como cualquier otra variable, es en realidad una referencia a una cierta dirección de memoria donde se almacena la información de esa variable.  
+* Los paquetes **permiten proteger ciertas clases no públicas** al acceso desde fuera del mismo. Esto enlaza con los niveles de acceso que vimos en [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/1. Las clases en OOP - divide y vencerás#1.3. Niveles de acceso a los miembros de una clase\|1.3. Niveles de acceso]]: una clase o un miembro sin modificador solo es visible dentro de su paquete, y uno `protected`, además, desde las subclases.
 
-Si una variable `x` es, digamos, un entero de 32 bits, ocupará 4 bytes en la memoria. El sistema le asigna una posición, por ejemplo la `567c8`, y reserva los cuatro bytes siguientes a partir de esa posición para uso y disfrute de esa variable. Así que `x` ocupará las posiciones `567c8`, `567c9`, `567ca` y `567cb`. 
+## 5.2 Cómo crear un paquete
 
-En esos 4 bytes caben exactamente los 32 bits de la variable `x`, por lo que podemos decir que, en realidad, "variable x" es una forma resumida y conveniente de decir "*posiciones de memoria 567c8, 567c9, 567ca y 567cb*". ¡Para un programador sería un follón tener que referirse de este último modo a las variables! 
+Vamos a ver cómo se crea un paquete mediante un ejemplo muy simple. La idea es reunir en un paquete dos clases y llamarlas desde otro programa para comprobar que todo funciona. 
 
-Cuando asignamos la variable `x` a otra variable entera, llamémosla `y`, lo que Java hace es consultar el valor almacenado en las posiciones de memoria `567c8` y siguientes, y lo copia en las posiciones de la variable `y`, que serán otras diferentes. Lo que ocurre, por lo tanto, es que se asigna el valor de `x` a la variable `y`. 
+### Paso 1. Crear un subdirectorio dentro del directorio de trabajo
+Lo llamaremos, por ejemplo, `geometria`. Dentro de este subdirectorio crearemos otros, destinados a los subpaquetes de nuestro paquete. Vamos a crear ahora uno llamado `triangulo`. 
 
-**Pero con los objetos es distinto**. Como sucedía con el paso de parámetros, cuando se asigna un objeto a otro no se copian sus valores, sino que se asigna la dirección de memoria de un objeto al otro. 
-
-Así, imagina un objeto `p` de tipo `Persona`. Este objeto ocupará más de 32 bits (tiene que almacenar todas sus variables miembro - atributos - y todo su código - métodos -). Supongamos que ocupa 200 bytes, por decir algo, y que el sistema le asigna la dirección 10037. Esto significa que el objeto `p` ocupará la dirección `10037` de memoria y las 199 siguientes, es decir, de la `10037` a la `100ff`. 
-
-![ud04_objeto_en_menoria_01.png](/img/user/adjuntos/1DAM_Programacion/Unidad_04/ud04_objeto_en_menoria_01.png)
-
-Ahora imagina otro objeto de tipo persona llamado `p2`, y que hacemos lo siguiente:
-
-```java
-p2 = p;
-```
-
-Lo que ocurre tras esta asignación no es que los atributos de `p` se copien uno a uno en `p2`, sino que *la dirección de `p` se copia en `p2`*. Así que no importa cual fuera la dirección de `p2` antes de la asignación, ni los valores de sus atributos. **Todo eso se pierde en el limbo de la memoria**. Ahora `p2` apuntará al mismo lugar que `p`, la dirección `10037`, y, por lo tanto, a todos los efectos, será *igual* que `p`. Los cambios en `p2` se reflejarán en `p`, y viceversa, porque en realidad son el mismo objeto. 
-
-![ud04_objeto_en_menoria_02.png](/img/user/adjuntos/1DAM_Programacion/Unidad_04/ud04_objeto_en_menoria_02.png)
-
-> [!abstract] Resumiendo 
-> * En las **asignaciones de tipos de datos simples o primitivos**, **se copia el valor** de una variable en la otra.
-> * En las **asignaciones de objetos**, **se copia la referencia** (dirección de memoria) de un objeto en el otro.
-
-Obsérvalo con este ejemplo:
-
-```java
-class Persona {
-    private String nombre;
-    
-    public String getNombre() {  
-        return nombre;
-    }
-    
-    public void setNombre(String nombre) {  
-        this.nombre = nombre;
-    }  
-} 
-
-public class Test {  
-    public static void main(String[] args) {  
-        Persona p1 = new Persona();
-        Persona p2 = new Persona();
-        p1.setNombre("Anselmo");
-        p2.setNombre("Santiago");
-        System.out.println("El nombre de p1 es:" + p1.getNombre());
-        System.out.println("El nombre de p2 es:" + p2.getNombre());
-        
-        p2 = p1;
-        System.out.println("Después de hacer p2 = p1:");
-        System.out.println("El nombre de p1 es:" + p1.getNombre());
-        System.out.println("El nombre de p2 es:" + p2.getNombre());
-        
-        p2.setNombre("Ana");
-        System.out.println("Después cambiar el nombre de p2:");
-        System.out.println("El nombre de p1 es:" + p1.getNombre());
-        System.out.println("El nombre de p2 es:" + p2.getNombre());
-    }   
-}
-```
-
-La salida por pantalla de este programa será:
-
-```
-El nombre de p1 es: Anselmo  
-El nombre de p2 es: Santiago  
-Después de hacer p2 = p1:  
-El nombre de p1 es: Anselmo  
-El nombre de p2 es: Anselmo  
-Después de cambiar el nombre de p2:  
-El nombre de p1 es: Ana  
-El nombre de p2 es: Ana
-```
-
-Al asignar `p2 = p1` hemos igualado sus posiciones de memoria, y cualquier cambio en uno implica un cambio en el otro. Desde ese momento, en realidad los dos objetos han pasado a ser el mismo. 
-
-## 5.3. Constructor copia
-
-Pero esta sección iba sobre constructores y destructores, ¿no? ¿Qué tiene que ver la asignación de objetos con los constructores? 
-
-Bien, a veces es posible que, al hacer `p2 = p1` y cosas por el estilo, quieras que, en realidad, los valores de `p1` se copien en `p2`, y no que los dos objetos pasen a ser el mismo, ¿verdad? Vamos, que se comporten igual que las variables simples. 
-
-Para estos casos se utiliza un constructor especial llamado **constructor copia**. Se trata de un constructor que copia los valores de un objeto en otro del mismo tipo. Por lo tanto, el constructor recibirá como parámetro una variable del tipo de su propia clase. 
-
-Vamos a añadir un constructor copia a nuestra clase Persona:
-
-```java
-class Persona {  
-  private String nombre;
-
-  public Persona (Persona p) { // Constructor copia  
-    this.nombre = p.getNombre();
-  }
-
-  public String getNombre() {  
-    return nombre;
-  }
-
-  public void setNombre(String nombre) {  
-    this.nombre = nombre;
-  }  
-}
-```
-
-Mira el constructor. Recibe como parámetro otra persona, y obtiene el valor de sus atributos (solo uno, porque nuestra clase solo tiene uno, pero podrían ser más) para asignarlos a sus propios atributos. 
-
-No es difícil imaginarse cómo podríamos ahora copiar los datos de una persona en otra sin igualar los objetos:
-
-```java
-public class Test {  
-  public static void main(String[] args) {  
-    Persona p1 = new Persona();
-    Persona p2 = new Persona(p1); // Aquí usamos el constructor copia
-    System.out.println("El nombre de p1 es:" + p1.getNombre());
-    System.out.println("El nombre de p2 es:" + p2.getNombre());
-    
-    p2.setNombre("Ana");
-    System.out.println("Después cambiar el nombre de p2:");
-    System.out.println("El nombre de p1 es:" + p1.getNombre());
-    System.out.println("El nombre de p2 es:" + p2.getNombre());
-  }   
-}
-```
-
-La salida ahora demuestra que los objetos `p1` y `p2` siguen siendo independientes a pesar de que al principio compartan los valores de sus atributos:
-
-```
-El nombre de p1 es: Anselmo   
-El nombre de p2 es: Anselmo   
-Después de cambiar el nombre de p2:   
-El nombre de p1 es: Anselmo   
-El nombre de p2 es: Ana
-```
-
-## 5.4. Inicializadores static
-
-Para acabar de complicar la cosa, están los **inicializadores**. 
-
-Los inicializadores no son constructores. No se ejecutan al crear un objeto de la clase, sino que se ejecutan *una y solo una vez*, en la primera ocasión en la que se utiliza la clase. 
-
-Los inicializadores `static` tienen varias limitaciones: 
-
-* No pueden devolver ningún valor. 
-* No tienen nombre. No pueden ser invocados. 
-* Pueden usar bloques `try-catch` 
-* Pueden existir varios, pero siempre se ejecutarán en el orden en el que estén escritos.
-* Solo pueden inicializar variables `static` de la clase o invocar métodos `static`. 
-
-¿Y para qué demonios sirve esto? Bueno, es habitual que quieras dar un valor inicial a los atributos static de una clase, ¿no? Con los tipos primitivos eso no es un problema: se le asigna un valor junto a la declaración y listo. Pero con los objetos complejos puede ser más complicado, más que nada porque la asignación puede fallar. 
-
-Es recomendable asignar esos objetos dentro de inicializadores para poder gestionar los errores con bloques `try-catch`.
-
-Por lo demás, vamos a ser sinceros: no es algo que vayas a usar por ahora. Pero están relacionados con los constructores, y éste era el sitio para hablar de ellos, y eso es lo que hemos hecho. 
-
-¿Que aún así quieres ver el aspecto que tiene un inicializador estático? Vale. Aquí lo tienes:
-
-```java
-class Ejemplo {  
-    static int a;
-    int b;
-    
-    public Ejemplo() {  
-        b = a * 2;
-        System.out.println("Valor de a: " + a + ". Valor de b: " + b);
-    }
-
-    /*
-     Este es el inicializador static. Se ejecutará antes de cualquier
-     instanciación de la clase Ejemplo y, por tanto, antes que el
-     constructor.
-     */
-    static {
-        a = 1;
-    }
-}
-```
-
-## 5.5. Destructores
-
-En Java **no existen los destructores**. Fin de la sección. 
-
-Bueno, explíquemoslo un poco. Los destructores son comunes en otros lenguajes orientados a objetos, en particular en C++. Se encargan de **liberar los recursos** que el objeto está ocupando antes de que éste deje de existir (por ejemplo, cerrar un archivo abierto, o una conexión con una base de datos, un una zona de memoria reservada). Son invocados automáticamente cuando la variable del objeto va a dejar de existir. 
-
-Los destructores, en C++, dejan bajo la responsabilidad del programador la liberación de recursos y los programadores, como todas las personas, a veces somos muy irresponsables. 
-
-En Java existe un mecanismo automático, el **recolector de basura** (*garbage collector*) que se encarga de ir liberando los recursos que ocupaban los objetos que ya no existen, así que, en principio, no hay ninguna necesidad de programar métodos destructores. 
-
-> [!info] Hace años... 
-> Existía un "pseudodestructor" en Java. Era el método `finalize()`. Si en tu clase ponías un método `finalize()`, Java lo invocaba cuando el recolector de basura se ponía en marcha. Es decir, que este método **no forzaba la ejecución del recolector de basura**. Sólo lo solicitaba a la JVM.
-> El recolector es un proceso automático y, realmente, el programador no tienen ni idea de cuándo va actuar, aunque había una forma de provocarlo:
-> ```java
-> // Sugerir la ejecución del recolector de basura
-> System.runFinalization();
-> System.gc();	// gc = Garbage Collector
-> ```
-> El método `finalize()` fue declarado **obsoleto** (`deprecated`) en Java 9 y pasó al estado de **desaprobación terminal** (`deprecated for removal`) en Java 18.
-> 
-> Los motivos eran varios y en todos los casos era por degradación del rendimiento:
-> - No se garantizaba su ejecución y, si lo hacía, era impredecible.
-> - Muchos recursos y streams (gestores de archivos, conexiones a bases de datos, sockets, etc.) podían quedarse abiertos si `finalize()` no se ejecutaba o lo hacía tarde.
-> - Y así, un largo etcétera.
-> 
-> Al eliminar esta opción, se recomendó el uso de otros recursos como el `try-with-resources`, que veremos más adelante.
-
-Así que reafirmamos nuestra afirmación inicial. **En Java no existen los destructores**.
-
-
-<iframe width="560" height="315" src="https://www.youtube.com/embed/BBKf08kojuA?si=v7k7Owa6oDt195-V" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-
-
-[^singleton]:  Hay un patrón de diseño que usa constructores privados: el patrón [Singleton](https://refactoring.guru/es/design-patterns/singleton).
-
-# 6. Elementos abstractos y finales
-
-## 6.1. Clases y métodos abstractos
-
-Las clases abstractas son clases **genéricas**. Esto quiere decir que no pueden instanciarse, es decir, no pueden crearse objetos de esa clase. Se usan únicamente para crear clases derivadas a partir de ellas.
-
-Por ejemplo, `Vehículo` puede ser una clase abstracta en una jerarquía de clases. De ella pueden derivar clases más concretas como `Motocicleta`, `Furgoneta` o `Camión`, y de estas últimas sí que se instanciarán los objetos. Pero no tiene sentido crear objetos de tipo `Vehículo`, puesto que faltarán detalles importantes en su implementación debido, precisamente, a que es una clase genérica.
-
-Las **clases abstractas** se usan, por lo tanto, para **representar correctamente jerarquías** entre objetos del mundo real, y **permiten reutilizar gran cantidad de código** de forma comprensible.
-
-Las características de una clase abstracta son:
-
-* No puede instanciarse.
-* Puede tener métodos abstractos y no abstractos.
-  * Los **métodos no abstractos** son heredados por las clases hijas como en cualquier otra herencia. Estas pueden o no redefinirlos.
-
-  * Los **métodos abstractos** deben ser implementados forzosamente por las clases hijas, a menos que sean también clases abstractas y los sigan declarando como abstractos.
-
-* Si una clase tiene algún método abstracto, entonces la clase también tiene que ser abstracta.
-
-* Los métodos abstractos no pueden ser `static`.
-
-La declaración de una clase o un método abstractos se hace anteponiendo el modificador **`abstract`** a la misma. Por ejemplo:
-
-```java
-public abstract class Vehiculo {  
-   private int peso;  
-   public void setPeso(int p) { peso = p; }    // Método convencional  
-   public abstract int getVelocidadMaxima();   // Método abstracto.   
-                                               // No se implementa aquí.  
-} 
-```
-
-## 6.2. Objetos, clases y métodos finales
-
-Un objeto final hace que sea imposible que otro objeto tenga la misma referencia. Por ejemplo, si compilamos este código obtendremos un error en la tercera línea:
-
-```java
-final Persona p1 = new Persona();  
-Persona p2;  
-p2 = p1;
-```
-
-Recuerda que hemos usado la palabra final aplicada a variables de tipos primitivos para declararlas como constantes. Más o menos así:
-
-```java
-final int PI = 3.141592;
-```
-
-Esto hace que la constante `PI` no pueda volver a asignarse a lo largo de su vida en el programa. 
-
-Pues bien, con los objetos finales ocurre algo parecido pero de forma aún más estricta, puesto que ni siquiera pueden ser asignados a otros objetos. Esto ocurre para impedir que el objeto original (`p1` en el ejemplo anterior) pueda ser modificado mediante el segundo objeto (`p2`)
-
-Los objetos finales se usan con propósitos de seguridad (para prevenir modificaciones accidentales en el estado de un objeto) y por eficiencia (al existir una sola instancia de ese objeto, el optimizador de la JVM lo colocará en la memoria RAM y el acceso al mismo será muy rápido)
-
-Los métodos finales son aquellos que no van a modificarse nunca. Es decir, si otra clase los hereda, no podrá modificarlos. Esto se utiliza en aquellos métodos cuyo comportamiento no debería ser alterado por ninguna de las clases descendientes, normalmente por motivos de seguridad y/o de eficiencia. Así prevenimos que una mala práctica de programación pueda hacer que nuestro código deje de funcionar correctamente.
-
-Por último, las clases finales son aquellas que no pueden tener descendencia. Esto tiene importancia en la eficiencia y en la seguridad de nuestra estructura de clases. Por ejemplo, `java.lang.System` es una clase final.
-
-<iframe width="560" height="315" src="https://www.youtube.com/embed/WYJXQDEtxU4?si=0wuMAXBsKTcJWNTb" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-
-
-# 7. Interfaces
-
-Una interfaz es **una clase sin código**, es decir, una clase que puede tener atributos y las definiciones de sus métodos, pero sin código dentro de estos. En otras palabras, contiene **métodos abstractos**.
-
-Por ejemplo:
-
-```java
-public interface ShapeCalculable {  
-   public double area();  
-   public double perimetro();  
-}
-```
-
-> [!info] Nota 
-> Aunque en el ejemplo anterior se añade el modificador de acceso `public`, los métodos declarados dentro de un interfaz son, por defecto, **públicos** y **abstractos**. Es decir, que el ejemplo anterior podría escribirse así:
-> ```java
-> public interface ShapeCalculable {
->     double area();
->     double perimetro();
-> }
-> ```
-
-Una interfaz por sí misma no sirve para nada. Su utilidad es servir de **molde** para formar otras clases, a pesar de ser totalmente distintas, implementarán el código **cada una a su manera**. Esto es polimorfismo del bueno... Para entenderlo observa estas dos clases:
-
-```java
-public class Rectangulo implements ShapeCalculable {
-    private double base, altura;
-
-    public Rectangulo (double b, double h) {  
-        base = b;  
-        altura = h;  
-    }
-
-    @Override  
-    public double area() {  
-        return base * altura;  
-    }  
-    
-    @Override  
-    public double perimetro() {  
-        return 2 * (base + altura);  
-    }
-}
-
-public class Circulo implements ShapeCalculable{  
-    private double radio;
-
-    public Circulo (double r) {  
-        radio = r;  
-    }
-
-    @Override  
-    public double area() {  
-        return Math.PI * Math.pow(radio, 2);  
-    }  
-    
-    @Override  
-    public double perimetro() {  
-        return 2 * 3.14 * radio;  
-    }  
-}
-```
-
-Si te fijas verás que las clases rectángulo y círculo implementan los dos métodos del interfaz, `area()` y `perimetro()`, y cada una lo hace de un modo distinto. De hecho, en ambos casos se usa la notación **`@Override`** para dejar claro que se están sobreescribiendo (aunque en el interfaz no se hayan implementado).
-
-Podríamos añadir muchas otras clases que usaran la misma interfaz y cada una podría implementar estos métodos de forma diferente. 
-
-Cualquier persona un poco escéptica (y el escepticismo es una cualidad muy necesaria, oiga usted) se preguntaría en este punto: ¿y esto para qué demonios sirve? 
-
-Es una buena pregunta, y tiene una buena respuesta: sirve para **forzar que todas esas clases, por muy distintas que puedan ser, puedan ejecutar los mismos métodos** (insistiendo en que cada una a su manera). En siguientes apartados veremos que este polimorfismo viene muy bien.
-
-Eso si, debe planearse bien ya que una interfaz no debe cambiarse una vez establecida en alguna clase, aunque ésta se rehaga de los pies a la cabeza.
-
-## 7.1. Métodos `default`
-
-Pero si no debemos cambiar una interfaz, ¿eso significa que no puede ampliarse? Nada de eso. Java nos permite definir métodos *a posteriori* usando el modificador **default** (por defecto), que se añade antes del tipo de retorno:
-
-```java
-public interface Saludo {  
-    default void saludar() {  
-        System.out.println("Hola, mundo\!");  
-    }  
-}
-```
-
-Si, este método **default** del interfaz **está implementado** (tiene un cuerpo con funcionalidad). En eso consiste el modificador `default`, en permitir definir métodos ya codificados dentro de el interfaz. Así, las clases que implementan el interfaz pueden usar dichos métodos tal cual, sobreescribirlos (tal y como hacen con los métodos abstractos) o simplemente ignorarlos.
-
-> [!info] Nota 
-> Esto nos permite ampliar interfaces añadiendo nuevos métodos sin romper la compatibilidad hacia atrás con las clases existentes que ya la implementan.
+Por lo tanto, dentro de tu directorio de trabajo, tienes que crear un subdirectorio `geometria` y, dentro de este, otro llamado `triangulo`.
 
 > [!warning] Importante 
-> Podría darse el caso de que una clase implementase dos o más interfaces que tienen el mismo método `default`, es decir, con el mismo nombre, el mismo tipo de retorno y los mismos parámetros. En tal caso, **la clase está obligada a sobrescribir el método** para resolver el problema. Si no, no dejaría compilarla.
+> Es necesario **conservar esta estructura de directorios** para que los paquetes funcionen correctamente.
 
-## 7.2. Diferencia entre interfaces y clases abstractas
+### Paso 2. Escribir el código de las clases 
 
-Según qué casos podríamos ver muchas similitudes entre los interfaces y las clases abstractas. Por ejemplo: 
-
-```java
-// Interfaz
-public interface ShapeCalculable {  
-    public double area();  
-    public double perimetro();  
-}  
-```
+En el directorio `geometria/triangulo`, vamos a crear las clases `Equilatero` y `Isosceles`. 
 
 ```java
-// Clase abstracta
-public abstract class ShapeCalculable {  
-    public abstract double area();  
-    public abstract double perimetro();  
+// Equilatero.java
+package geometria.triangulo;
+
+public class Equilatero {
+    public void saludar() {
+        System.out.println("Hola, soy un triángulo equilátero");
+    }
 }
 ```
 
-Pero hay que dejar claro que **no son iguales**. Ambas sirven para forzar un interfaz común a todas las clases que heredan de ella (en el caso de las clases abstractas) o que lo implementan (en el caso de los interfaces).
+```java
+// Isosceles.java
+package geometria.triangulo;
 
-Entonces, ¿cuándo debemos usar una u otra?
+public class Isosceles {
+    public void saludar() {
+        System.out.println("Hola, soy un triángulo isósceles");
+    }
+}
+```
 
-Las **clases abstractas** son clases, aunque no puedan instanciarse. Pueden contener código en varios de sus métodos, y los interfaces no (y ahí está la primera gran diferencia). Cualquiera que herede de ellas debe implementar los métodos forzosamente, pero no solo eso, sino que cualquiera que herede de ellas **debe ser un hijo natural**. Es decir, si `Vehiculo` es una clase abstracta, todas las clases que deriven de ella **tienen que ser vehículos**.
+Observa que la instrucción `package`, la primera de ambos archivos, señala que estas clases **pertenecen al paquete `geometria.triangulo`**. 
+Para hacer uso de estas clases desde una tercera clase que no esté en ese paquete, bastará con escribir algo como esto:
 
-Esto con los **interfaces** no ocurre, y es la gran (y sutil) diferencia entre unas y otras. Una interfaz solo define un conjunto de métodos comunes que luego pueden ser implementados por una gran variedad de clases, que **pueden tener mucho o poco que ver entre sí**. Un ejemplo clásico es el interfaz `Drawable` (“dibujable”). Proporciona un método **`draw()`** que hace que el objeto se represente gráficamente en la pantalla. Un interfaz como `Drawable` puede aplicarse a muchas familias de clases:
+```java
+// Test.java
+import geometria.triangulo.Equilatero;
+import geometria.triangulo.Isosceles;
 
-- Figuras geométricas
-- Vehículos
-- Vegetales
-- Personas
-- Etc.
+public class Test {
+    public static void main(String[] args) {
+        Equilatero e = new Equilatero();
+        Isosceles i = new Isosceles();
+        e.saludar();
+        i.saludar();
+    }
+}
+```
 
-Una figura geométrica y un vehículo no tienen nada que ver: difícilmente podríamos imaginar una estructura de clases en las que unas acaben derivando de otras. Y, sin embargo, todas ellas pueden implementar el interfaz `Drawable`.
+Como podemos apreciar en las dos primeras líneas del código anterior, estamos importando las clases `Equilatero` e `Isosceles` del paquete `geometria.triangulo`. Al hacerlo, podemos usar ambas clases en esta clase `Test`.
 
-Existen otras diferencias aún más sutiles, desde luego. Por ejemplo, como una clase puede implementar varios interfaces a la vez, supone **una especie de herencia múltiple camuflada** (ya que, recuerda, **en Java no está permitida la herencia múltiple**). Pero estas cuestiones son demasiado sutiles para un libro que de introducción como este. Todo llegará a su debido tiempo, y con lo que hemos hablado aquí ya puedes hacer muchas, muchísimas cosas.
+También podríamos importar de esta otra manera:
+
+```java
+import geometria.triangulo.*;
+
+public class Test {
+    public static void main(String[] args) {
+        Equilatero e = new Equilatero();
+        Isosceles i = new Isosceles();
+        e.saludar();
+        i.saludar();
+    }
+}
+```
+
+Fíjate en cómo se importa el paquete (el **asterisco** al final indica **“importar TODAS las clases** del paquete `geometria.triangulo`) y cómo, a partir de entonces, puede usarse **cualquier clase del paquete** (como `Equilatero`, `Isosceles` y **cualquier otra** que se encuentre en dicho paquete). 
+
+El código de esta clase `Test` debe estar situado en el directorio de trabajo, no en los subdirectorios del paquete.
+
+### Paso 3. Compilar y probar el paquete 
+
+Una vez creado el código fuente necesario, lo compilaremos, como siempre, con `javac` o con nuestro IDE preferido. Obviamente, la forma de proceder será distinta en cada caso.
+
+> [!note] Te recomendamos... 
+> Como siempre, **te recomendamos que hagas la compilación directamente con `javac` desde la línea de comandos las primeras veces**: es la forma **más lenta**, pero también la que te proporciona **mayor control** sobre lo que ocurre y la que te permite comprender bien la forma en la que trabaja el compilador de java.
+
+Para compilar las clases de un paquete desde la consola de texto, debes situarte en el directorio de trabajo (NO en el directorio del paquete, sino más arriba, en el directorio padre). Una vez allí, puedes compilar las clases con:
+
+```bash
+~$ javac geometria/triangulo/Equilatero.java
+~$ javac geometria/triangulo/Isosceles.java
+```
+
+> [!warning] Importante
+> No olvides cambiar la barra `/` por `\` en sistemas Windows.
+
+Después de depurar los posibles errores de escritura, ejecutaremos `Test.class` desde la línea de comandos, y el resultado debería ser `"Hola, soy un triángulo equilátero"` seguido de `"Hola, soy un triángulo isósceles"`. 
+
+Si algo falla, asegúrate de tener bien definida la variable `CLASSPATH`, que debe apuntar al directorio donde se encuentra el paquete o, como alternativa, utiliza la opción `-cp` de la línea de comandos al ejecutar el programa con el comando java. Todo esto se explicó en la unidad 2, de modo que es un buen momento para revisarlo si no sabes de qué estamos hablando.
+
+Si vas a compilar el paquete con un IDE, la forma de hacerlo dependerá, lógicamente, del IDE que utilices. Por ejemplo, en **Netbeans**[^netbeans] puedes iniciar un nuevo proyecto. Puede ser “Java Library” si quieres crear solo los paquetes (sin aplicación ejecutable), o una aplicación Java convencional. Luego, al añadir archivos fuente, eliges la opción “Java package”. **Netbeans** se encargará de crear los directorios correspondientes en el lugar correcto, y de indicar el `package` adecuado en el código fuente de cualquier clase que crees dentro del paquete. También se encargará de compilarlo y ejecutarlo todo como es debido.
+
+Aunque estos detalles pueden cambiar, el procedimiento básico será el mismo con cualquier otro IDE. 
+
+[^netbeans]: NetBeans, A. (s. f.). **_Welcome to Apache NetBeans_**. https://netbeans.apache.org/
 
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/mHqXN2zt7PA?si=o10wtpuUg3CHJfht" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+> Aula Informática. (2022ae, mayo 11). _Programación Java - Programación Orientada a Objetos - Paquetes_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=J1PmA7J3aUA
 
 
-# 8. Herencia
+# 6. Herencia
 
-La herencia es un poderosísimo modo de **reutilizar código**. Cuando una clase deriva de otra, o extiende de otra o es hija de otra, *hereda* todos sus atributos y métodos. Es decir, hereda datos y código, como en la vida real heredamos los ojos marrones o la tendencia a la calvicie. Una clase derivada, o clase hija o **subclase** puede sobreescribir (el `override` que hemos visto en los interfaces) algunos miembros. También puede sobrecargarlos, todo ello para adaptarlos a sus necesidades o ampliarlos de algún modo.
+La herencia es un poderosísimo modo de **reutilizar código**. Cuando una clase deriva de otra, o extiende de otra o es hija de otra, *hereda* todos sus atributos y métodos. Es decir, hereda datos y código, como en la vida real heredamos los ojos marrones o la tendencia a la calvicie. Una clase derivada, o clase hija o **subclase**, puede **sobrescribir** algunos de esos miembros (redefinirlos a su manera; lo veremos en detalle en [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/8. Polimorfismo, sobreescritura, sobrecarga\|8. Polimorfismo, sobreescritura, sobrecarga]]) y también **sobrecargarlos**, para adaptarlos a sus necesidades o ampliarlos.
 
 En otras palabras, la clase madre o **superclase** es una **generalización** y sus **subclases** son **especializaciones** de aquella.
 
 En Java, cada clase solo puede heredar de otra (**herencia simple**). Otros lenguajes, como C++, permiten a cada clase heredar de varias (**herencia múltiple**). La herencia múltiple es más flexible pero presenta algunos problemas serios en los que ahora no vamos a entrar. 
 
-Veamos el mecanismo de herencia replanteando el ejemplo de las figuras del apartado anterior. Ahora, en lugar de una interfaz, usaremos la siguiente como superclase a todas las figuras geométricas. Esta clase contiene los elementos comunes a todas las figuras geométricas que definiremos como subclases de esta:
+Veamos el mecanismo de herencia con un ejemplo de **figuras geométricas**. Todas las figuras tienen cosas en común, como un color o si tienen borde. En lugar de repetir ese código en cada figura, lo ponemos en una superclase con los elementos comunes:
 
 ```java
 public class FiguraGeometrica {  
@@ -991,11 +838,11 @@ public class FiguraGeometrica {
     public String getColor() { return color; }
 
     public void setBorde(boolean borde) { tieneBorde = borde; }  
-    public String getBorde() { return tieneBorde; }  
+    public boolean getBorde() { return tieneBorde; }  
 }
 ```
 
-Esta clase indica que todas las figuras geométricas que ahora no es un interfaz, sino una clase cien por cien) será la base de nuestras otras clases, ya que todas las subclases que hereden como estas:
+Esta clase será la **base** de todas las figuras: cualquier subclase que herede de ella (`extends`) tendrá automáticamente su color y su borde, sin escribirlos de nuevo:
 
 ```java
 public class Rectangulo extends FiguraGeometrica {  
@@ -1092,17 +939,98 @@ FiguraGeometrica figura = new FiguraGeometrica(); // Error de compilación
 
 **Las subclases tienen la obligación de implementar estos métodos abstractos** (de la misma forma que ocurría con los interfaces), por lo que es una buena práctica añadir la anotación **`@Override`** en ambos métodos al igual que se hacía con el interfaz.
 
+> - Aula Informática. (2022u, mayo 5). _Programación Java - Programación Orientada a Objetos - Herencia I_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=OmkvNQ94eH8
+> - Aula Informática. (2022v, mayo 5). _Programación Java - Programación Orientada a Objetos - Herencia II_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=VJSoVMrjw80
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/OmkvNQ94eH8?si=l56m9AfYurJ4b5JP" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+# 7. Acceso a la superclase
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/VJSoVMrjw80?si=pBJApNMjfdBIu-Dz" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+Para acceder a los métodos de una superclase se utiliza la palabra reservada **`super`**. Esta palabra está disponible en cualquier método, excepto en los estáticos. 
+
+`super`, como `this`, es ***una referencia al objeto actual***. Lo que diferencia a `super` de `this` es que ejecutará las versiones de los métodos de la superclase en lugar de los de la clase actual. 
+
+Con `super`, además, se puede acceder a los miembros `protected` de la superclase, pero no a los `private`. Veámoslo con un ejemplo: 
+
+```java
+class Vehiculo {   
+    protected String marca;   
+    public void setMarca(String m) { marca = m; }   
+    public String getMarca() { return marca; }   
+    public void info() {   
+        System.out.println("Soy un vehículo de la marca " + marca);  
+    }   
+} 
+
+class Bicicleta extends Vehiculo {  
+    private int tamRueda; // Tamaño de rueda
+    protected String marca;   
+    public setMarca(String m1, String m²) {   
+        super.marca = m1;   
+        this.marca = m2;   
+    }   
+    public void setTamRueda(double t) { tamRueda = c; }   
+    public int getTamRueda() { return tamRueda; }   
+    public void info() {   
+        super.info();   
+        System.out.println(  
+            "Soy una bicicleta de marca "  
+            + marca  
+            + " y tamaño de rueda "  
+            + tamRueda  
+            + " pulgadas");  
+    }   
+}
+```
 
 
-# 9. Polimorfismo, sobreescritura, sobrecarga
+
+En este código, la clase `Bicicleta` deriva de `Vehículo`, pero hemos redefinido el atributo marca y el método `setMarca()`. Observa cómo este método accede al atributo de la clase madre y de la clase actual.  
+
+Ahora invoquemos unos cuantos métodos, a ver qué pasa: 
+
+```java
+Bicicleta b = new Bicicleta();   
+b.setMarca("BH", "Easymotion");   
+b.setTamRueda(28);   
+b.info(); 
+```
+
+Lo que obtendremos por la pantalla será: 
+
+```
+Soy un vehículo de marca BH.   
+Soy una bicicleta de marca Easymotion y de tamaño de rueda 28 pulgadas. 
+```
+
+Los motivos por los que hemos obtenido esta salida por consola son estos: 
+
+* Primero, el método `setMarca()` estableció el valor de la marca de la superclase en "BH" y el de la clase actual en "Easymotion" 
+
+* Después, el método `info()` invocó en primer lugar al método `info()` de su superclase, que dio lugar a la primera línea ("Soy un vehículo de marca BH"), y después el método imprimió la segunda línea. 
+
+Esta misma forma de proceder puede aplicarse a los constructores. Así, si creamos un constructor para `Vehículo` capaz de recibir la marca, y otro para `Bicicleta` que reciba los nombres de las marcas de la clase madre y la suya propia, podríamos hacer esto: 
+
+```java
+class Vehiculo {   
+    protected String marca;   
+    Vehiculo(String m) { marca = m; }   
+    ...   
+}   
+class Bicicleta {   
+    Bicicleta(String m1, String m2) {   
+        super(m1);   
+        this.marca = m2;   
+    }   
+    ...   
+}
+```
+
+Observa como el constructor de `Bicicleta` invoca al constructor de su clase madre con la expresión `super()`. En este caso, `super()` es un método (el constructor de la clase madre) 
+
+# 8. Polimorfismo, sobreescritura, sobrecarga
 
 Polimorfismo, sobreescritura y sobrecarga son tres características de la programación orientada a objetos muy relacionadas entre sí. Ya hemos hablado de ellas en anteriores ocasiones de manera informal. Ahora vamos a ampliar estos conceptos.
 
-## 9.1. Más acerca del polimorfismo
+## 8.1. Más acerca del polimorfismo
 
 El polimorfismo en programación orientada a objetos consiste en que **un mismo elemento puede adquirir varias formas**.
 
@@ -1187,7 +1115,7 @@ Sin embargo, sería posible obtener el consumo de `v2` comportándose como un `A
 
 Por lo tanto, el objeto `v1` puede comportarse como un `Vehículo` o como un `Automóvil`, según nos interese. Y el objeto `v2` puede hacerlo como un `Automóvil` o como un `Todoterreno`. Ambos objetos están adquiriendo diferentes formas (polimorfismo) a lo largo de la aplicación.
 
-## 9.2. Vinculación temprana y vinculación tardía
+## 8.2. Vinculación temprana y vinculación tardía
 
 Puede que el polimorfismo de objetos te parezca un follón, y tienes razón: **lo es**. Pero, al mismo tiempo, resulta un mecanismo **muy potente**. Como todos los mecanismos potentes, es fácil que te estalle en las manos si no lo manejas con cautela.
 
@@ -1201,7 +1129,7 @@ En Java hay dos mecanismos de vinculación:
 
 La vinculación tardía es más lenta y puede producir efectos sorprendentes, pero también es más potente. Es la que ha funcionado en el ejemplo anterior, cuando la variable `v2` de tipo `Automóvil` ha ejecutado un método de la subclase `Todoterreno`. Esto ha ocurrido porque el método en cuestión, `getConsumo()`, estaba sobrescrito en la subclase, y la vinculación tardía ha resuelto, en tiempo de ejecución, que la versión de `getConsumo()` de `Todoterreno` era la que correspondía al objeto.
 
-## 9.3. Más acerca de la sobreescritura de métodos
+## 8.3. Más acerca de la sobreescritura de métodos
 
 La **sobrescritura** u ***overriding*** de métodos es fundamental en programación orientada a objetos y, de hecho, la hemos venido practicando desde que trabajamos con herencia.
 
@@ -1215,7 +1143,7 @@ Todo ello por pura lógica: si no, no estaríamos redefiniendo un método, sino 
 
 En el apartado anterior sobre sobre polimorfismo puedes ver un ejemplo complejo de sobrescritura (método `getConsumo()` en la clase `Todoterreno`)
 
-## 9.4. Más acerca de la sobrecarga
+## 8.4. Más acerca de la sobrecarga
 
 La **sobrecarga** u **_overloading_** es, en realidad, una de las formas básicas del polimorfismo. Cuando definimos varias versiones del mismo método, con distintos parámetros y/o valores devueltos, se dice que estamos sobrecargando ese método.
 
@@ -1226,7 +1154,7 @@ Las reglas para hacer correctamente la sobrecarga de métodos son obvias:
 * En la sobrecarga pueden utilizarse las mismas excepciones que en el método original o añadir otras.
 * En la sobrecarga también puede cambiarse el tipo de retorno o el modificador de acceso.
 
-## 9.5. Conversiones entre objetos
+## 8.5. Conversiones entre objetos
 
 Conversiones explícitas: he aquí otra cosa que hemos utilizado muchas veces de manera informal e intuitiva y que ha llegado el momento de formalizar. Las conversiones, seguro que lo recuerdas, pueden ser de dos tipos: implícitas o explícitas. 
 
@@ -1245,7 +1173,7 @@ byte y = b;  // Conversión implícita que falla (un int no “cabe” en un byt
 
 Las **explícitas** son las conversiones que el programador **fuerza utilizando un _casting_** o molde. En tal caso, el compilador mirará para otro lado y supondrá que sabemos lo que hacemos. Forzar una conversión puede dar lugar a efectos indeseados. Como estas conversiones dan mucho más juego, nos vamos a centrar en ellas.
 
-## 9.6. Casting entre tipos primitivos
+## 8.6. Casting entre tipos primitivos
 
 A lo largo del libro hemos visto muchos ejemplos de conversión de tipos explícita (*casting*) entre tipos primitivos, es decir, de conversión de tipos descrita por el programador. Por ejemplo:
 
@@ -1255,7 +1183,7 @@ int a = (int)(Math.random() * 100);
 
 La única regla es: si conviertes de un tipo de más precisión a otro de menos precisión, perderás información por el camino. En el ejemplo anterior, se convierte de `double` a `int`. ¿Qué información se ha perdido? Los decimales de `double`, por supuesto. En este caso, era justo lo que pretendíamos.
 
-## 9.7. Casting entre objetos
+## 8.7. Casting entre objetos
 
 En este capítulo hemos visto (aunque quizá no te hayas percatado) otra aplicación del casting: la que se realiza entre objetos cuando tienen entre si una relación de herencia. Por ejemplo:
 
@@ -1289,7 +1217,7 @@ En este caso, podrán usarse a través del objeto a todos los métodos de `Autom
 > [!question] ¿Qué es mejor, entonces? ¿Usar un parámetro lo más genérico posible, como `Vehículo`, o uno más específico, como `Automóvil`?
 > La respuesta, obviamente, depende de lo que estemos programando, pero utilizar una clase muy genérica como Vehículo proporciona al método mucha más flexibilidad, porque puede acceder a cualquier método de cualquier subclase (mediante casting), mientras que utilizar una clase más específica limita los métodos accesibles a los de la rama de la jerarquía en la que se encuentre la clase. 
 
-## 9.8. Más sobre upcasting y downcasting
+## 8.8. Más sobre upcasting y downcasting
 
 Upcasting y downcasting son una parte importante de Java. Son mecanismos que nos permiten exprimir al máximo el polimorfismo. Como hemos visto, el upcasting es automático, mientras que el downcasting debe hacerse explícito.
 
@@ -1359,7 +1287,7 @@ Gato g2 = (Gato) a;  //downcasting manual
 
 ¿Por qué uno es automático y el otro no? Bueno, el upcasting no puede fallar: un gato siempre es un animal, y puede ser tratado como tal. Pero el downcasting es otra historia. Los perros, como los gatos, son animales, pero un gato no puede ser convertido en perro, ni tampoco al revés. Con el downcasting hay que tener más cuidado, o Java nos tirará a la cara una excepción de conversión de objetos.
 
-### 9.8.1. El operador instanceof
+### 8.8.1. El operador instanceof
 
 Y aquí llega nuestro aliado definitivo para ayudarnos en todo este lío: un operador llamado **`instanceof`**. 
 
@@ -1389,99 +1317,344 @@ La idea principal que subyace al casting es sencilla: **cada cosa es lo que es**
 
 Tranquilidad. Veremos más cosas sobre este operador en siguientes apartados.
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/jdZwW4_4EvQ?si=zUmI7DSNrb0xWept" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+> - Aula Informática. (2022v, mayo 5). _Programación Java - Programación Orientada a Objetos - Polimorfismo - Sobreescritura_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=jdZwW4_4EvQ
+> - Aula Informática. (2022u, mayo 5). _Programación Java - Programación Orientada a Objetos - Polimorfismo - Sobrecarga_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=1mycx7Ynk2s
+> - Aula Informática. (2022v, mayo 6). _Programación Java - Programación Orientada a Objetos - Herencia y Polimorfismo - Extras_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=h1MAC_W4sK4
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/1mycx7Ynk2s?si=--wIQv-_2We8Z04v" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+# 9. Elementos abstractos y finales
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/h1MAC_W4sK4?si=0HCFSlr9vl3Ol2Fe" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+## 9.1. Clases y métodos abstractos
 
-# 10. Acceso a la superclase
+Las clases abstractas son clases **genéricas**. Esto quiere decir que no pueden instanciarse, es decir, no pueden crearse objetos de esa clase. Se usan únicamente para crear clases derivadas a partir de ellas.
 
-Para acceder a los métodos de una superclase se utiliza la palabra reservada **`super`**. Esta palabra está disponible en cualquier método, excepto en los estáticos. 
+Por ejemplo, `Vehículo` puede ser una clase abstracta en una jerarquía de clases. De ella pueden derivar clases más concretas como `Motocicleta`, `Furgoneta` o `Camión`, y de estas últimas sí que se instanciarán los objetos. Pero no tiene sentido crear objetos de tipo `Vehículo`, puesto que faltarán detalles importantes en su implementación debido, precisamente, a que es una clase genérica.
 
-`super`, como `this`, es ***una referencia al objeto actual***. Lo que diferencia a `super` de `this` es que ejecutará las versiones de los métodos de la superclase en lugar de los de la clase actual. 
+Las **clases abstractas** se usan, por lo tanto, para **representar correctamente jerarquías** entre objetos del mundo real, y **permiten reutilizar gran cantidad de código** de forma comprensible.
 
-Con `super`, además, se puede acceder a los miembros `protected` de la superclase, pero no a los `private`. Veámoslo con un ejemplo: 
+Las características de una clase abstracta son:
+
+* No puede instanciarse.
+* Puede tener métodos abstractos y no abstractos.
+  * Los **métodos no abstractos** son heredados por las clases hijas como en cualquier otra herencia. Estas pueden o no redefinirlos.
+
+  * Los **métodos abstractos** deben ser implementados forzosamente por las clases hijas, a menos que sean también clases abstractas y los sigan declarando como abstractos.
+
+* Si una clase tiene algún método abstracto, entonces la clase también tiene que ser abstracta.
+
+* Los métodos abstractos no pueden ser `static`.
+
+La declaración de una clase o un método abstractos se hace anteponiendo el modificador **`abstract`** a la misma. Por ejemplo:
 
 ```java
-class Vehiculo {   
-    protected String marca;   
-    public void setMarca(String m) { marca = m; }   
-    public String getMarca() { return marca; }   
-    public void info() {   
-        System.out.println("Soy un vehículo de la marca " + marca);  
-    }   
+public abstract class Vehiculo {  
+   private int peso;  
+   public void setPeso(int p) { peso = p; }    // Método convencional  
+   public abstract int getVelocidadMaxima();   // Método abstracto.   
+                                               // No se implementa aquí.  
 } 
+```
 
-class Bicicleta extends Vehiculo {  
-    private int tamRueda; // Tamaño de rueda
-    protected String marca;   
-    public setMarca(String m1, String m²) {   
-        super.marca = m1;   
-        this.marca = m2;   
-    }   
-    public void setTamRueda(double t) { tamRueda = c; }   
-    public int getTamRueda() { return tamRueda; }   
-    public void info() {   
-        super.info();   
-        System.out.println(  
-            "Soy una bicicleta de marca "  
-            + marca  
-            + " y tamaño de rueda "  
-            + tamRueda  
-            + " pulgadas");  
-    }   
+## 9.2. Objetos, clases y métodos finales
+
+Un objeto final hace que sea imposible que otro objeto tenga la misma referencia. Por ejemplo, si compilamos este código obtendremos un error en la tercera línea:
+
+```java
+final Persona p1 = new Persona();  
+Persona p2;  
+p2 = p1;
+```
+
+Recuerda que hemos usado la palabra final aplicada a variables de tipos primitivos para declararlas como constantes. Más o menos así:
+
+```java
+final int PI = 3.141592;
+```
+
+Esto hace que la constante `PI` no pueda volver a asignarse a lo largo de su vida en el programa. 
+
+Pues bien, con los objetos finales ocurre algo parecido pero de forma aún más estricta, puesto que ni siquiera pueden ser asignados a otros objetos. Esto ocurre para impedir que el objeto original (`p1` en el ejemplo anterior) pueda ser modificado mediante el segundo objeto (`p2`)
+
+Los objetos finales se usan con propósitos de seguridad (para prevenir modificaciones accidentales en el estado de un objeto) y por eficiencia (al existir una sola instancia de ese objeto, el optimizador de la JVM lo colocará en la memoria RAM y el acceso al mismo será muy rápido)
+
+Los métodos finales son aquellos que no van a modificarse nunca. Es decir, si otra clase los hereda, no podrá modificarlos. Esto se utiliza en aquellos métodos cuyo comportamiento no debería ser alterado por ninguna de las clases descendientes, normalmente por motivos de seguridad y/o de eficiencia. Así prevenimos que una mala práctica de programación pueda hacer que nuestro código deje de funcionar correctamente.
+
+Por último, las clases finales son aquellas que no pueden tener descendencia. Esto tiene importancia en la eficiencia y en la seguridad de nuestra estructura de clases. Por ejemplo, `java.lang.System` es una clase final.
+
+> Aula Informática. (2022u, mayo 6). _Programación Java - Programación Orientada a Objetos - Clases y métodos abstractos_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=WYJXQDEtxU4
+
+# 10. Interfaces
+
+Una interfaz es un paso más allá de las clases abstractas que vimos en [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/9. Elementos abstractos y finales\|9. Elementos abstractos y finales]]: es como una clase **totalmente abstracta**, un **contrato** que puede tener atributos y las definiciones de sus métodos, pero sin código dentro de estos. En otras palabras, contiene **métodos abstractos**.
+
+Por ejemplo:
+
+```java
+public interface ShapeCalculable {  
+   public double area();  
+   public double perimetro();  
 }
 ```
 
+> [!info] Nota 
+> Aunque en el ejemplo anterior se añade el modificador de acceso `public`, los métodos declarados dentro de un interfaz son, por defecto, **públicos** y **abstractos**. Es decir, que el ejemplo anterior podría escribirse así:
+> ```java
+> public interface ShapeCalculable {
+>     double area();
+>     double perimetro();
+> }
+> ```
 
-
-En este código, la clase `Bicicleta` deriva de `Vehículo`, pero hemos redefinido el atributo marca y el método `setMarca()`. Observa cómo este método accede al atributo de la clase madre y de la clase actual.  
-
-Ahora invoquemos unos cuantos métodos, a ver qué pasa: 
-
-```java
-Bicicleta b = new Bicicleta();   
-b.setMarca("BH", "Easymotion");   
-b.setTamRueda(28);   
-b.info(); 
-```
-
-Lo que obtendremos por la pantalla será: 
-
-```
-Soy un vehículo de marca BH.   
-Soy una bicicleta de marca Easymotion y de tamaño de rueda 28 pulgadas. 
-```
-
-Los motivos por los que hemos obtenido esta salida por consola son estos: 
-
-* Primero, el método `setMarca()` estableció el valor de la marca de la superclase en "BH" y el de la clase actual en "Easymotion" 
-
-* Después, el método `info()` invocó en primer lugar al método `info()` de su superclase, que dio lugar a la primera línea ("Soy un vehículo de marca BH"), y después el método imprimió la segunda línea. 
-
-Esta misma forma de proceder puede aplicarse a los constructores. Así, si creamos un constructor para `Vehículo` capaz de recibir la marca, y otro para `Bicicleta` que reciba los nombres de las marcas de la clase madre y la suya propia, podríamos hacer esto: 
+Una interfaz por sí misma no sirve para nada. Su utilidad es servir de **molde** para formar otras clases, a pesar de ser totalmente distintas, implementarán el código **cada una a su manera**. Esto es polimorfismo del bueno... Para entenderlo, recuperamos las figuras de [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/6. Herencia\|6. Herencia]], ahora como clases que implementan la interfaz:
 
 ```java
-class Vehiculo {   
-    protected String marca;   
-    Vehiculo(String m) { marca = m; }   
-    ...   
-}   
-class Bicicleta {   
-    Bicicleta(String m1, String m2) {   
-        super(m1);   
-        this.marca = m2;   
-    }   
-    ...   
+public class Rectangulo implements ShapeCalculable {
+    private double base, altura;
+
+    public Rectangulo (double b, double h) {  
+        base = b;  
+        altura = h;  
+    }
+
+    @Override  
+    public double area() {  
+        return base * altura;  
+    }  
+    
+    @Override  
+    public double perimetro() {  
+        return 2 * (base + altura);  
+    }
+}
+
+public class Circulo implements ShapeCalculable{  
+    private double radio;
+
+    public Circulo (double r) {  
+        radio = r;  
+    }
+
+    @Override  
+    public double area() {  
+        return Math.PI * Math.pow(radio, 2);  
+    }  
+    
+    @Override  
+    public double perimetro() {  
+        return 2 * 3.14 * radio;  
+    }  
 }
 ```
 
-Observa como el constructor de `Bicicleta` invoca al constructor de su clase madre con la expresión `super()`. En este caso, `super()` es un método (el constructor de la clase madre) 
+Si te fijas verás que las clases rectángulo y círculo implementan los dos métodos del interfaz, `area()` y `perimetro()`, y cada una lo hace de un modo distinto. De hecho, en ambos casos se usa la notación **`@Override`** para dejar claro que se están sobreescribiendo (aunque en el interfaz no se hayan implementado).
 
-# 11. Declaración específica y genérica
+Podríamos añadir muchas otras clases que usaran la misma interfaz y cada una podría implementar estos métodos de forma diferente. 
 
-## 11.1. Específica
+Cualquier persona un poco escéptica (y el escepticismo es una cualidad muy necesaria, oiga usted) se preguntaría en este punto: ¿y esto para qué demonios sirve? 
+
+Es una buena pregunta, y tiene una buena respuesta: sirve para **forzar que todas esas clases, por muy distintas que puedan ser, puedan ejecutar los mismos métodos** (insistiendo en que cada una a su manera). Es el mismo **polimorfismo** que vimos en [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/8. Polimorfismo, sobreescritura, sobrecarga\|8. Polimorfismo, sobreescritura, sobrecarga]], pero sin necesidad de heredar de una clase común.
+
+Eso si, debe planearse bien ya que una interfaz no debe cambiarse una vez establecida en alguna clase, aunque ésta se rehaga de los pies a la cabeza.
+
+## 10.1. Métodos `default`
+
+Pero si no debemos cambiar una interfaz, ¿eso significa que no puede ampliarse? Nada de eso. Java nos permite definir métodos *a posteriori* usando el modificador **default** (por defecto), que se añade antes del tipo de retorno:
+
+```java
+public interface Saludo {  
+    default void saludar() {  
+        System.out.println("Hola, mundo\!");  
+    }  
+}
+```
+
+Si, este método **default** del interfaz **está implementado** (tiene un cuerpo con funcionalidad). En eso consiste el modificador `default`, en permitir definir métodos ya codificados dentro de el interfaz. Así, las clases que implementan el interfaz pueden usar dichos métodos tal cual, sobreescribirlos (tal y como hacen con los métodos abstractos) o simplemente ignorarlos.
+
+> [!info] Nota 
+> Esto nos permite ampliar interfaces añadiendo nuevos métodos sin romper la compatibilidad hacia atrás con las clases existentes que ya la implementan.
+
+> [!warning] Importante 
+> Podría darse el caso de que una clase implementase dos o más interfaces que tienen el mismo método `default`, es decir, con el mismo nombre, el mismo tipo de retorno y los mismos parámetros. En tal caso, **la clase está obligada a sobrescribir el método** para resolver el problema. Si no, no dejaría compilarla.
+
+## 10.2. Diferencia entre interfaces y clases abstractas
+
+Según qué casos podríamos ver muchas similitudes entre los interfaces y las clases abstractas. Por ejemplo: 
+
+```java
+// Interfaz
+public interface ShapeCalculable {  
+    public double area();  
+    public double perimetro();  
+}  
+```
+
+```java
+// Clase abstracta
+public abstract class ShapeCalculable {  
+    public abstract double area();  
+    public abstract double perimetro();  
+}
+```
+
+Pero hay que dejar claro que **no son iguales**. Ambas sirven para forzar un interfaz común a todas las clases que heredan de ella (en el caso de las clases abstractas) o que lo implementan (en el caso de los interfaces).
+
+Entonces, ¿cuándo debemos usar una u otra?
+
+Las **clases abstractas** son clases, aunque no puedan instanciarse. Pueden contener código en varios de sus métodos, y los interfaces no (y ahí está la primera gran diferencia). Cualquiera que herede de ellas debe implementar los métodos forzosamente, pero no solo eso, sino que cualquiera que herede de ellas **debe ser un hijo natural**. Es decir, si `Vehiculo` es una clase abstracta, todas las clases que deriven de ella **tienen que ser vehículos**.
+
+Esto con los **interfaces** no ocurre, y es la gran (y sutil) diferencia entre unas y otras. Una interfaz solo define un conjunto de métodos comunes que luego pueden ser implementados por una gran variedad de clases, que **pueden tener mucho o poco que ver entre sí**. Un ejemplo clásico es el interfaz `Drawable` (“dibujable”). Proporciona un método **`draw()`** que hace que el objeto se represente gráficamente en la pantalla. Un interfaz como `Drawable` puede aplicarse a muchas familias de clases:
+
+- Figuras geométricas
+- Vehículos
+- Vegetales
+- Personas
+- Etc.
+
+Una figura geométrica y un vehículo no tienen nada que ver: difícilmente podríamos imaginar una estructura de clases en las que unas acaben derivando de otras. Y, sin embargo, todas ellas pueden implementar el interfaz `Drawable`.
+
+Existen otras diferencias aún más sutiles, desde luego. Por ejemplo, como una clase puede implementar varios interfaces a la vez, supone **una especie de herencia múltiple camuflada** (ya que, recuerda, **en Java no está permitida la herencia múltiple**). Pero estas cuestiones son demasiado sutiles para un libro que de introducción como este. Todo llegará a su debido tiempo, y con lo que hemos hablado aquí ya puedes hacer muchas, muchísimas cosas.
+
+
+> Aula Informática. (2022w, mayo 11). _Programación Java - Programación Orientada a Objetos - Interfaces_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=mHqXN2zt7PA
+
+# 11. Herencia vs. Interfaces
+
+La elección entre **usar herencia o interfaces** depende de si se busca reutilizar código o definir un contrato de comportamiento. La herencia modela una relación "es un" (*is-a*), que implica el asumir propiedades y métodos de la superclase, mientras que los interfaces definen una capacidad "puede hacer" (*can-do*).
+
+## 11.1. Herencia
+
+La herencia se utiliza cuando hay una relación estrecha entre clases y se quiere evitar repetir el mismo código (propiedades y métodos) de la implementación de una clase madre en varias clases.
+
+Esto permite la **reutilización de código** ya que las subclases, al heredar miembros de la superclase, no tienen que volver a implementarlos. Así, si la lógica en la superclase (común para todas las subclases) sufre cambios, éstos se reflejan automáticamente en todas las subclases.
+
+Además, con la herencia se puede definir de forma clara una **estructura jerárquica**.
+
+Java permite solamente la **herencia simple**. La herencia múltiple (heredar de varias clases) no está permitida. Aunque esto no tiene porqué ser un problema.
+
+Lo que sí puede serlo es el **acoplamiento fuerte** que conlleva. Esto significa que las subclases dependen directamente de la implementación de la superclase. Si la superclase cambia, puede romper las subclases. Si la superclase se rompe, automáticamente las subclases dejan de funcionar.
+
+Esta rigidez puede ser un problema a medio-largo plazo, ya que cuando un desarrollo evoluciona en el tiempo, se hace cada vez más complicado cambiar la estructura jerárquica de una herencia. 
+
+### 11.1.1. Un ejemplo de acoplamiento por herencia
+
+Imagina un sistema de avisos. Ya tenemos una clase que envía correos electrónicos y, para no repetir su código, hacemos que el notificador **herede** de ella:
+
+```java
+// Clase que sabe enviar correos
+public class ServicioEmail {
+    public void enviar(String mensaje) {
+        System.out.println("Enviando email: " + mensaje);
+    }
+}
+
+// El notificador hereda de ServicioEmail para reutilizar enviar()
+public class Notificador extends ServicioEmail {
+    public void avisar(String mensaje) {
+        enviar(mensaje);
+    }
+}
+```
+
+Funciona, pero tiene varios problemas:
+
+- **No es una relación «es un».** Un notificador *no es* un servicio de correo: solo lo *usa*. La herencia se ha usado únicamente para reutilizar código.
+- **Acoplamiento fuerte.** `Notificador` depende de la implementación de `ServicioEmail`: si cambia `enviar()`, cambia el comportamiento de `Notificador`.
+- **No se puede cambiar de canal.** Si mañana queremos avisar por SMS, hay que cambiar el `extends` y recompilar. Y no se pueden usar los dos canales a la vez, porque Java solo admite herencia simple.
+- **Expone lo que no debe.** `Notificador` hereda `enviar()` como método público, así que quien lo use puede saltarse `avisar()`.
+
+## 11.2. Interfaces
+
+Los **interfaces** se utilizan para definir un **contrato de comportamiento** que las clases pueden implementar incluso aunque no tengan **nada en común entre ellas**. En otras palabras, se comprometen a implementar (cada una a su manera) determinados métodos. Además, a diferencia de la herencia, una clase **puede implementar varias interfaces** (algo parecido a una especie de herencia múltiple).
+
+¿Y para qué hacemos esto? Para resolver el problema del acoplamiento que provoca la herencia ya que las clases no necesitan conocer la implementación de las otras, solo los métodos que **deben tener implementados**.
+
+### 11.2.1. El mismo ejemplo con una interfaz
+
+Definimos una interfaz `Mensajero` con lo que debe **saber hacer** cualquier canal, y cada canal la implementa a su manera:
+
+```java
+public interface Mensajero {
+    void enviar(String mensaje);
+}
+
+public class ServicioEmail implements Mensajero {
+    @Override
+    public void enviar(String mensaje) {
+        System.out.println("Enviando email: " + mensaje);
+    }
+}
+
+public class ServicioSMS implements Mensajero {
+    @Override
+    public void enviar(String mensaje) {
+        System.out.println("Enviando SMS: " + mensaje);
+    }
+}
+```
+
+`Notificador` ya no hereda de nadie: **tiene un** `Mensajero` (composición), que recibe en el constructor.
+
+```java
+public class Notificador {
+    private Mensajero mensajero;
+
+    // Inyección de dependencia: el mensajero viene de fuera
+    public Notificador(Mensajero mensajero) {
+        this.mensajero = mensajero;
+    }
+
+    public void avisar(String mensaje) {
+        mensajero.enviar(mensaje);
+    }
+}
+```
+
+Y quien crea el notificador decide el canal:
+
+```java
+public class Principal {
+    public static void main(String[] args) {
+        Notificador porEmail = new Notificador(new ServicioEmail());
+        Notificador porSMS = new Notificador(new ServicioSMS());
+
+        porEmail.avisar("Examen el lunes");   // Enviando email: Examen el lunes
+        porSMS.avisar("Examen el lunes");     // Enviando SMS: Examen el lunes
+    }
+}
+```
+
+Ahora `Notificador` no sabe (ni le importa) cómo se envía el mensaje, solo sabe que existe un "canal de comunicación" que tiene la funcionalidad de **enviar** un mensaje.
+
+Así podemos cambiar de `Email` a `SMS` (o WhatsApp o cualquier otro medio de comunicación) **sin tocar una sola línea de `Notificador`**: basta con crear una clase nueva que implemente `Mensajero`. Este principio, depender de una abstracción (la interfaz) y no de una clase concreta, se conoce como **principio de inversión de dependencias** (Martin, 2017), y la recomendación de preferir la composición a la herencia cuando no hay una relación «es un» la recoge Bloch (2018).
+
+Además hace que el código sea **fácilmente *testeable*** porque en los tests unitarios podemos pasarle un **mock** o simulador de mensajero (que simplemente haga un `System.out.println`) para probar el `Notificador` sin enviar correos reales.
+
+> [!info] ℹ️ Nota ℹ️ 
+> Esto de los tests se estudia en profundidad en otros módulos, aunque puedes ver algo en la [[Asignaturas/1DAM_Programación/Unidades/Unidad 02/Unidad 02 - Estructuras de control. Calidad del software\|Unidad 2]], en el apartado de [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/8. Pruebas\|Pruebas]]. Así que es buena idea que vayas aprendiendo a usarlos.
+
+Los interfaces, como hemos podido comprobar, son un claro y significativo ejemplo de **polimorfismo** ya que podemos **tratar de la misma manera a objetos diferentes** que implementan la misma interfaz. 
+
+## 11.3. ¿Herencia o interfaz?
+
+| | Herencia (`extends`) | Interfaz (`implements`) |
+|---|---|---|
+| Relación | «Es un»: un `Coche` es un `Vehiculo` | «Sabe hacer»: un `ServicioSMS` sabe enviar mensajes |
+| Cuántas | Una sola superclase | Varias interfaces |
+| Qué se reutiliza | Atributos y código de los métodos | El contrato (los métodos que hay que implementar) |
+| Acoplamiento | Fuerte: la subclase depende de la implementación de la superclase | Débil: solo se depende del contrato |
+| Úsala cuando… | Hay una jerarquía real y la subclase es un caso particular de la superclase | Clases sin relación entre sí comparten una capacidad, o se quiere poder cambiar una implementación por otra |
+
+> [!TIP]
+> Si dudas, pregúntate si la frase «un `B` **es un** `A`» tiene sentido. Si no lo tiene, no heredes: usa una interfaz o un atributo (composición). Ver también [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/15. Buenas prácticas#15.5.1. Heredar solo si «es un»\|15.5.1. Heredar solo si «es un»]].
+
+## Referencias
+
+Bloch, J. (2018). *Effective Java* (3.ª ed.). Addison-Wesley.
+
+Martin, R. C. (2017). *Clean Architecture: A craftsman's guide to software structure and design*. Prentice Hall.
+
+# 12. Declaración específica y genérica
+
+## 12.1. Específica
 
 Llegados a este punto hemos de tener claro que podemos ver una clase como un **tipo de dato**. Piénsalo así: una variable se declara indicando su **tipo** y el **identificador** o nombre de la variable. 
 
@@ -1503,7 +1676,7 @@ Nada nuevo bajo el sol...
 
 Esto nos permite usar con **`c`** todas las funcionalidades o métodos de un `Circulo` y los heredados de `FiguraGeometrica`.
 
-## 11.2. Genérica
+## 12.2. Genérica
 
 Aunque queda claro cómo definir cualquier objeto, en la herencia pasa algo peculiar. De la misma forma que entre los conocidos de tu familia pueden referirse a ti como “la hija de Pepa” o “Pepa Junior”, en lugar de “Juanita”, en el caso de la herencia pasa algo similar.
 
@@ -1548,7 +1721,7 @@ El método `mostrarColor` se declara de forma genérica el parámetro `f` de tip
 
 ¡Pero la cosa no acaba aquí! Porque podemos hacer **algo parecido con los interfaces**.
 
-Retomemos el ejemplo del apartado de [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/7. Interfaces\|Interfaces]]:
+Retomemos el ejemplo del apartado de [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/10. Interfaces\|Interfaces]]:
 
 ```java
 public interface ShapeCalculable {  
@@ -1603,8 +1776,7 @@ System.out.println(cuadrado.quienSoy());  // ❌ Error de compilación
 
 Ya que `quienSoy()` no es un método declarado en el interfaz `ShapeCalculable`.
 
-
-# 12. ¿De dónde sale este objeto?
+# 13. ¿De dónde sale este objeto?
 
 Crear o instanciar objetos no es complicado y se puede hacer de varias formas, como ya hemos visto. Y la forma de declararlos determina cómo podemos usarlos.
 
@@ -1636,7 +1808,7 @@ Un mismo método puede ejecutarse para diferentes objetos (`Circulo` y `Rectangu
 
 Pero si en algún momento se necesita identificar el tipo específico, ¿cómo podemos averiguarlo...?
 
-## 12.1. instanceof
+## 13.1. instanceof
 
 Este operador se utiliza para verificar si un objeto es una instancia de una clase específica o una subclase de esta. Se expresa de la siguiente manera:
 
@@ -1717,7 +1889,7 @@ cuadrado instanceof ShapeCalculable;  // true
 
 Recordemos que la clase `Cuadrado` implementa la interfaz `ShapeCalculable`.
 
-## 12.2. getClass()
+## 13.2. getClass()
 
 Ya hemos vista que `instanceof` nos permite ver de dónde sale un objeto, aunque la información no es exacta ya que puede decir que un objeto puede ser instancia de una clase, una superclase y un interfaz al mismo tiempo.
 
@@ -1778,143 +1950,6 @@ public class Main {
 }
 ```
 
-
-
-# 13. Herencia vs. Interfaces
-
-La elección entre **usar herencia o interfaces** depende de si se busca reutilizar código o definir un contrato de comportamiento. La herencia modela una relación "es un" (*is-a*), que implica el asumir propiedades y métodos de la superclase, mientras que los interfaces definen una capacidad "puede hacer" (*can-do*).
-
-## 13.1. Herencia
-
-La herencia se utiliza cuando hay una relación estrecha entre clases y se quiere evitar repetir el mismo código (propiedades y métodos) de la implementación de una clase madre en varias clases.
-
-Esto permite la **reutilización de código** ya que las subclases, al heredar miembros de la superclase, no tienen que volver a implementarlos. Así, si la lógica en la superclase (común para todas las subclases) sufre cambios, éstos se reflejan automáticamente en todas las subclases.
-
-Además, con la herencia se puede definir de forma clara una **estructura jerárquica**.
-
-Java permite solamente la **herencia simple**. La herencia múltiple (heredar de varias clases) no está permitida. Aunque esto no tiene porqué ser un problema.
-
-Lo que sí puede serlo es el **acoplamiento fuerte** que conlleva. Esto significa que las subclases dependen directamente de la implementación de la superclase. Si la superclase cambia, puede romper las subclases. Si la superclase se rompe, automáticamente las subclases dejan de funcionar.
-
-Esta rigidez puede ser un problema a medio-largo plazo, ya que cuando un desarrollo evoluciona en el tiempo, se hace cada vez más complicado cambiar la estructura jerárquica de una herencia. 
-
-### 13.1.1. Un ejemplo de acoplamiento por herencia
-
-Imagina un sistema de avisos. Ya tenemos una clase que envía correos electrónicos y, para no repetir su código, hacemos que el notificador **herede** de ella:
-
-```java
-// Clase que sabe enviar correos
-public class ServicioEmail {
-    public void enviar(String mensaje) {
-        System.out.println("Enviando email: " + mensaje);
-    }
-}
-
-// El notificador hereda de ServicioEmail para reutilizar enviar()
-public class Notificador extends ServicioEmail {
-    public void avisar(String mensaje) {
-        enviar(mensaje);
-    }
-}
-```
-
-Funciona, pero tiene varios problemas:
-
-- **No es una relación «es un».** Un notificador *no es* un servicio de correo: solo lo *usa*. La herencia se ha usado únicamente para reutilizar código.
-- **Acoplamiento fuerte.** `Notificador` depende de la implementación de `ServicioEmail`: si cambia `enviar()`, cambia el comportamiento de `Notificador`.
-- **No se puede cambiar de canal.** Si mañana queremos avisar por SMS, hay que cambiar el `extends` y recompilar. Y no se pueden usar los dos canales a la vez, porque Java solo admite herencia simple.
-- **Expone lo que no debe.** `Notificador` hereda `enviar()` como método público, así que quien lo use puede saltarse `avisar()`.
-
-## 13.2. Interfaces
-
-Los **interfaces** se utilizan para definir un **contrato de comportamiento** que las clases pueden implementar incluso aunque no tengan **nada en común entre ellas**. En otras palabras, se comprometen a implementar (cada una a su manera) determinados métodos. Además, a diferencia de la herencia, una clase **puede implementar varias interfaces** (algo parecido a una especie de herencia múltiple).
-
-¿Y para qué hacemos esto? Para resolver el problema del acoplamiento que provoca la herencia ya que las clases no necesitan conocer la implementación de las otras, solo los métodos que **deben tener implementados**.
-
-### 13.2.1. El mismo ejemplo con una interfaz
-
-Definimos una interfaz `Mensajero` con lo que debe **saber hacer** cualquier canal, y cada canal la implementa a su manera:
-
-```java
-public interface Mensajero {
-    void enviar(String mensaje);
-}
-
-public class ServicioEmail implements Mensajero {
-    @Override
-    public void enviar(String mensaje) {
-        System.out.println("Enviando email: " + mensaje);
-    }
-}
-
-public class ServicioSMS implements Mensajero {
-    @Override
-    public void enviar(String mensaje) {
-        System.out.println("Enviando SMS: " + mensaje);
-    }
-}
-```
-
-`Notificador` ya no hereda de nadie: **tiene un** `Mensajero` (composición), que recibe en el constructor.
-
-```java
-public class Notificador {
-    private Mensajero mensajero;
-
-    // Inyección de dependencia: el mensajero viene de fuera
-    public Notificador(Mensajero mensajero) {
-        this.mensajero = mensajero;
-    }
-
-    public void avisar(String mensaje) {
-        mensajero.enviar(mensaje);
-    }
-}
-```
-
-Y quien crea el notificador decide el canal:
-
-```java
-public class Principal {
-    public static void main(String[] args) {
-        Notificador porEmail = new Notificador(new ServicioEmail());
-        Notificador porSMS = new Notificador(new ServicioSMS());
-
-        porEmail.avisar("Examen el lunes");   // Enviando email: Examen el lunes
-        porSMS.avisar("Examen el lunes");     // Enviando SMS: Examen el lunes
-    }
-}
-```
-
-Ahora `Notificador` no sabe (ni le importa) cómo se envía el mensaje, solo sabe que existe un "canal de comunicación" que tiene la funcionalidad de **enviar** un mensaje.
-
-Así podemos cambiar de `Email` a `SMS` (o WhatsApp o cualquier otro medio de comunicación) **sin tocar una sola línea de `Notificador`**: basta con crear una clase nueva que implemente `Mensajero`. Este principio, depender de una abstracción (la interfaz) y no de una clase concreta, se conoce como **principio de inversión de dependencias** (Martin, 2017), y la recomendación de preferir la composición a la herencia cuando no hay una relación «es un» la recoge Bloch (2018).
-
-Además hace que el código sea **fácilmente *testeable*** porque en los tests unitarios podemos pasarle un **mock** o simulador de mensajero (que simplemente haga un `System.out.println`) para probar el `Notificador` sin enviar correos reales.
-
-> [!info] ℹ️ Nota ℹ️ 
-> Esto de los tests se estudia en profundidad en otros módulos, aunque puedes ver algo en la [[Asignaturas/1DAM_Programación/Unidades/Unidad 02/Unidad 02 - Estructuras de control. Calidad del software\|Unidad 2]], en el apartado de [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/8. Pruebas\|Pruebas]]. Así que es buena idea que vayas aprendiendo a usarlos.
-
-Los interfaces, como hemos podido comprobar, son un claro y significativo ejemplo de **polimorfismo** ya que podemos **tratar de la misma manera a objetos diferentes** que implementan la misma interfaz. 
-
-## 13.3. ¿Herencia o interfaz?
-
-| | Herencia (`extends`) | Interfaz (`implements`) |
-|---|---|---|
-| Relación | «Es un»: un `Coche` es un `Vehiculo` | «Sabe hacer»: un `ServicioSMS` sabe enviar mensajes |
-| Cuántas | Una sola superclase | Varias interfaces |
-| Qué se reutiliza | Atributos y código de los métodos | El contrato (los métodos que hay que implementar) |
-| Acoplamiento | Fuerte: la subclase depende de la implementación de la superclase | Débil: solo se depende del contrato |
-| Úsala cuando… | Hay una jerarquía real y la subclase es un caso particular de la superclase | Clases sin relación entre sí comparten una capacidad, o se quiere poder cambiar una implementación por otra |
-
-> [!TIP]
-> Si dudas, pregúntate si la frase «un `B` **es un** `A`» tiene sentido. Si no lo tiene, no heredes: usa una interfaz o un atributo (composición). Ver también [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/15. Buenas prácticas#15.5.1. Heredar solo si «es un»\|15.5.1. Heredar solo si «es un»]].
-
-## Referencias
-
-Bloch, J. (2018). *Effective Java* (3.ª ed.). Addison-Wesley.
-
-Martin, R. C. (2017). *Clean Architecture: A craftsman's guide to software structure and design*. Prentice Hall.
 
 # 14. Clases anidadas
 
@@ -2057,8 +2092,7 @@ Interna i = e.new Interna();
 
 La anidación de clases, aunque a veces es apropiada, puede dar lugar a situaciones confusas para el programador. Solo deberían anidarse las clases cuando esté muy claro que esa estructura responde a la lógica del problema y que la solución obtenida es la más simple posible. Esto sucede, por ejemplo, en clases que van a usarse en un único lugar de todo el sistema.
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/DVtZf5eLrX4?si=c_5eYYnVXlDfRZrH" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-
+> Aula Informática. (2022v, mayo 11). _Programación Java - Programación Orientada a Objetos - Inner class_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=DVtZf5eLrX4
 
 # 15. Buenas prácticas
 
@@ -2071,7 +2105,7 @@ Cada caso muestra el código **incorrecto** (❌), el **correcto** (✅) y el **
 
 ## 15.1. Diseño de clases
 
-> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/2. Las clases en OOP - divide y vencerás\|2. Las clases en OOP - divide y vencerás]]
+> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/1. Las clases en OOP - divide y vencerás\|1. Las clases en OOP - divide y vencerás]]
 
 ### 15.1.1. Una clase, una responsabilidad
 
@@ -2101,7 +2135,7 @@ public class Alumno {
 
 ### 15.1.2. Sobrescribir `toString()` en lugar de métodos para mostrar
 
-Todas las clases heredan de `Object` el método `toString()`. Sobrescríbelo para dar una representación en texto del objeto, en vez de crear un método que imprima. Ver el apartado 2.6 de [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/2. Las clases en OOP - divide y vencerás\|2. Las clases en OOP - divide y vencerás]].
+Todas las clases heredan de `Object` el método `toString()`. Sobrescríbelo para dar una representación en texto del objeto, en vez de crear un método que imprima. Ver el apartado 1.6 de [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/1. Las clases en OOP - divide y vencerás\|1. Las clases en OOP - divide y vencerás]].
 
 ```java
 // ❌ Solo sirve para la consola
@@ -2147,7 +2181,7 @@ public boolean equals(Object obj) {
 
 ## 15.2. Visibilidad
 
-> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/2. Las clases en OOP - divide y vencerás#2.3. Niveles de acceso a los miembros de una clase\|2.3. Niveles de acceso a los miembros]]
+> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/1. Las clases en OOP - divide y vencerás#1.3. Niveles de acceso a los miembros de una clase\|1.3. Niveles de acceso a los miembros]]
 
 ### 15.2.1. El nivel de acceso más restrictivo posible
 
@@ -2205,7 +2239,7 @@ public Punto getCentro() {
 
 ## 15.3. Miembros `static`
 
-> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/3. ¿De clase o de instancia?\|3. ¿De clase o de instancia?]]
+> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/2. ¿De clase o de instancia?\|2. ¿De clase o de instancia?]]
 
 ### 15.3.1. Los atributos `static` no son variables globales
 
@@ -2239,7 +2273,7 @@ public double calcularMedia() { ... }
 
 ## 15.4. Constructores
 
-> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/5. Constructores\|5. Constructores]]
+> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/3. Constructores\|3. Constructores]]
 
 ### 15.4.1. Encadenar constructores con `this(...)`
 
@@ -2270,7 +2304,7 @@ public Cuenta(String titular, double saldo) {
 
 ### 15.4.2. Copiar con un constructor copia, no con `=`
 
-Asignar un objeto a otra variable no lo copia: las dos apuntan al mismo. Ver [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/5. Constructores#5.3. Constructor copia\|5.3. Constructor copia]].
+Asignar un objeto a otra variable no lo copia: las dos apuntan al mismo. Ver [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/3. Constructores#3.3. Constructor copia\|3.3. Constructor copia]].
 
 ```java
 // ❌ Las dos variables apuntan a la misma cuenta
@@ -2285,11 +2319,11 @@ Cuenta copia = new Cuenta(original);
 
 ### 15.4.3. No usar `finalize()`
 
-En Java no se controla cuándo se destruye un objeto, y `finalize()` está obsoleto. Si una clase abre un recurso (un fichero, una conexión), ofrece un método para cerrarlo. Ver [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/5. Constructores#5.5. Destructores\|5.5. Destructores]].
+En Java no se controla cuándo se destruye un objeto, y `finalize()` está obsoleto. Si una clase abre un recurso (un fichero, una conexión), ofrece un método para cerrarlo. Ver [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/3. Constructores#3.5. Destructores\|3.5. Destructores]].
 
 ## 15.5. Herencia
 
-> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/8. Herencia\|8. Herencia]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/10. Acceso a la superclase\|10. Acceso a la superclase]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/13. Herencia vs. Interfaces\|13. Herencia vs. Interfaces]]
+> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/6. Herencia\|6. Herencia]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/7. Acceso a la superclase\|7. Acceso a la superclase]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/11. Herencia vs. Interfaces\|11. Herencia vs. Interfaces]]
 
 ### 15.5.1. Heredar solo si «es un»
 
@@ -2380,7 +2414,7 @@ public String toString() {
 
 ## 15.6. Clases abstractas, interfaces y polimorfismo
 
-> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/6. Elementos abstractos y finales\|6. Elementos abstractos y finales]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/7. Interfaces\|7. Interfaces]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/9. Polimorfismo, sobreescritura, sobrecarga\|9. Polimorfismo, sobreescritura, sobrecarga]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/11. Declaración específica y genérica\|11. Declaración específica y genérica]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/12. ¿De dónde sale este objeto?\|12. ¿De dónde sale este objeto?]]
+> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/9. Elementos abstractos y finales\|9. Elementos abstractos y finales]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/10. Interfaces\|10. Interfaces]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/8. Polimorfismo, sobreescritura, sobrecarga\|8. Polimorfismo, sobreescritura, sobrecarga]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/12. Declaración específica y genérica\|12. Declaración específica y genérica]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/13. ¿De dónde sale este objeto?\|13. ¿De dónde sale este objeto?]]
 
 ### 15.6.1. `abstract` si no tiene sentido crear objetos
 
@@ -2418,7 +2452,7 @@ area = f.calcularArea();
 
 ### 15.6.3. Declarar con el tipo más general
 
-Declara las variables y los parámetros con la superclase o la interfaz siempre que no necesites los métodos específicos. Así el código sirve para cualquier subclase. Ver [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/11. Declaración específica y genérica\|11. Declaración específica y genérica]].
+Declara las variables y los parámetros con la superclase o la interfaz siempre que no necesites los métodos específicos. Así el código sirve para cualquier subclase. Ver [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/12. Declaración específica y genérica\|12. Declaración específica y genérica]].
 
 ```java
 // ❌ Solo sirve para círculos
@@ -2450,7 +2484,7 @@ Si necesitas hacer *downcasting* a menudo, revisa el diseño: probablemente falt
 
 ### 15.6.5. Interfaces para lo que se «sabe hacer»
 
-Una interfaz describe una **capacidad** que pueden tener clases sin relación entre sí (`Comparable`, `Imprimible`…). La herencia, en cambio, describe **qué es** una clase. Ver [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/13. Herencia vs. Interfaces\|13. Herencia vs. Interfaces]].
+Una interfaz describe una **capacidad** que pueden tener clases sin relación entre sí (`Comparable`, `Imprimible`…). La herencia, en cambio, describe **qué es** una clase. Ver [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/11. Herencia vs. Interfaces\|11. Herencia vs. Interfaces]].
 
 ```java
 // ❌ Para que Factura e Informe se puedan imprimir, se les inventa un padre común
@@ -2466,7 +2500,7 @@ public class Informe implements Imprimible { ... }
 
 ## 15.7. Paquetes y clases anidadas
 
-> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/1. Paquetes\|1. Paquetes]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/14. Clases anidadas\|14. Clases anidadas]]
+> Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/5. Paquetes\|5. Paquetes]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/14. Clases anidadas\|14. Clases anidadas]]
 
 - Agrupa en un paquete las clases relacionadas, con nombre en **minúsculas** y, en proyectos reales, el dominio al revés: `es.dam.tienda.modelo`.
 - No dejes clases en el paquete por defecto (sin `package`): no se pueden importar desde otros paquetes.
@@ -2507,25 +2541,6 @@ Antes de entregar, repasa:
 - [ ] Todas las clases están en un paquete con nombre en minúsculas.
 
 # Referencias
-
-## Material base
-
-El contenido de la unidad se basa en el material de Alfredo Moreno Vozmediano:
-
-
-<div class="transclusion internal-embed is-loaded"><div class="markdown-embed">
-
-
-
-> [!info]
-> &copy; Departamento de Informática del IES Celia Viñas
-> ![by-nc-sa.png|150](https://upload.wikimedia.org/wikipedia/commons/4/4b/CC_BY-NC-SA.svg)
-> 
-> El contenido original ha sido escrito por &copy; **[Alfredo Moreno Vozmediano](https://www.instagram.com/amvozmediano/)** y está bajo licencia Creative Commons **[Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/)**, que permite su libre distribución, comunicación pública y adaptación sin fines lucrativos, siempre que se cite la autoría y se indique si se han realizado cambios. No se permite el uso comercial.
-> Este material toma como base la obra del compañero Alfredo y, con su permiso, se han ido realizando cambios.
-
-</div></div>
-
 
 ## Bibliografía
 
