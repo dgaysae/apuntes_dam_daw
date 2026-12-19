@@ -192,7 +192,6 @@ Pues bien, la clase `Object`, la madre de todas las clases de Java, dispone de v
 
 # 2. ¿De clase o de instancia?
 
-
 ## 2.1. Atributos de clase y variables globales
 
 En Java no existen las variables globales, ese invento demoníaco con el que nos tientan algunos lenguajes de programación prometiéndonos resolver los problemas de forma fácil y cómoda y que acaban siendo como el bloque de hormigón que los gángsters de Chicago ataban al pie de sus víctimas antes de darles una zambullida en las aguas heladas del lago Michigan. 
@@ -557,7 +556,9 @@ En Java existe un mecanismo automático, el **recolector de basura** (*garbage c
 
 Así que reafirmamos nuestra afirmación inicial. **En Java no existen los destructores**.
 
+
 > Aula Informática. (2022t, mayo 3). _Programación Java - Programación Orientada a Objetos - Constructores y valores por defecto_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=BBKf08kojuA
+
 
 [^singleton]:  Hay un patrón de diseño que usa constructores privados: el patrón [Singleton](https://refactoring.guru/es/design-patterns/singleton).
 
@@ -818,8 +819,8 @@ Aunque estos detalles pueden cambiar, el procedimiento básico será el mismo co
 
 > Aula Informática. (2022ae, mayo 11). _Programación Java - Programación Orientada a Objetos - Paquetes_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=J1PmA7J3aUA
 
-
 # 6. Herencia
+
 
 La herencia es un poderosísimo modo de **reutilizar código**. Cuando una clase deriva de otra, o extiende de otra o es hija de otra, *hereda* todos sus atributos y métodos. Es decir, hereda datos y código, como en la vida real heredamos los ojos marrones o la tendencia a la calvicie. Una clase derivada, o clase hija o **subclase**, puede **sobrescribir** algunos de esos miembros (redefinirlos a su manera; lo veremos en detalle en [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/8. Polimorfismo, sobreescritura, sobrecarga\|8. Polimorfismo, sobreescritura, sobrecarga]]) y también **sobrecargarlos**, para adaptarlos a sus necesidades o ampliarlos.
 
@@ -1356,31 +1357,116 @@ public abstract class Vehiculo {
 
 ## 9.2. Objetos, clases y métodos finales
 
-Un objeto final hace que sea imposible que otro objeto tenga la misma referencia. Por ejemplo, si compilamos este código obtendremos un error en la tercera línea:
+Recuerda que hemos usado la palabra `final` aplicada a variables de tipos primitivos para declararlas como constantes. Más o menos así:
 
 ```java
-final Persona p1 = new Persona();  
-Persona p2;  
-p2 = p1;
+final double PI = 3.141592;
 ```
 
-Recuerda que hemos usado la palabra final aplicada a variables de tipos primitivos para declararlas como constantes. Más o menos así:
+Esto hace que la constante `PI` no pueda volver a asignarse a lo largo de su vida en el programa.
+
+Con los objetos ocurre lo mismo, pero hay que tener claro **qué es lo que no cambia**. Una variable de tipo objeto guarda una **referencia** al objeto (ver [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/4. ¿Por valor o por referencia?\|4. ¿Por valor o por referencia?]]). Si la variable es `final`, lo que no puede cambiar es **esa referencia**: la variable apuntará siempre al mismo objeto. Pero el **objeto** sí puede modificarse:
 
 ```java
-final int PI = 3.141592;
+final Persona p1 = new Persona();
+p1.setNombre("Ana");      // ✅ Correcto: se modifica el objeto, no la referencia
+p1 = new Persona();       // ❌ Error de compilación: p1 no puede apuntar a otro objeto
+
+Persona p2 = p1;          // ✅ Correcto: p2 apunta al mismo objeto que p1
+p2.setNombre("Luis");     // ✅ Correcto: también cambia el nombre de p1 (es el mismo objeto)
 ```
 
-Esto hace que la constante `PI` no pueda volver a asignarse a lo largo de su vida en el programa. 
+> [!WARNING] `final` no hace inmutable un objeto
+> Que una variable sea `final` **no impide modificar el estado del objeto**, ni que otras variables apunten a él. Solo **impide que esa variable se reasigne**.
+> 
+> Para que un objeto no se pueda modificar, su clase tiene que estar diseñada así: atributos `private` y `final`, y sin *setters* (por ejemplo, la clase `String`).
 
-Pues bien, con los objetos finales ocurre algo parecido pero de forma aún más estricta, puesto que ni siquiera pueden ser asignados a otros objetos. Esto ocurre para impedir que el objeto original (`p1` en el ejemplo anterior) pueda ser modificado mediante el segundo objeto (`p2`)
-
-Los objetos finales se usan con propósitos de seguridad (para prevenir modificaciones accidentales en el estado de un objeto) y por eficiencia (al existir una sola instancia de ese objeto, el optimizador de la JVM lo colocará en la memoria RAM y el acceso al mismo será muy rápido)
+Las variables `final` se usan para dejar claro, y que el compilador lo compruebe, que una referencia no debe cambiar. Por ejemplo, en los atributos que se asignan una sola vez en el constructor.
 
 Los métodos finales son aquellos que no van a modificarse nunca. Es decir, si otra clase los hereda, no podrá modificarlos. Esto se utiliza en aquellos métodos cuyo comportamiento no debería ser alterado por ninguna de las clases descendientes, normalmente por motivos de seguridad y/o de eficiencia. Así prevenimos que una mala práctica de programación pueda hacer que nuestro código deje de funcionar correctamente.
 
 Por último, las clases finales son aquellas que no pueden tener descendencia. Esto tiene importancia en la eficiencia y en la seguridad de nuestra estructura de clases. Por ejemplo, `java.lang.System` es una clase final.
 
 > Aula Informática. (2022u, mayo 6). _Programación Java - Programación Orientada a Objetos - Clases y métodos abstractos_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=WYJXQDEtxU4
+
+### 9.2.1. Métodos `final` y constructores
+
+Uno de los usos más importantes de los métodos `final` aparece cuando **un constructor llama a otros métodos de su clase**, por ejemplo a sus *setters* para validar los datos. Para entender por qué, hay que saber primero en qué orden se construye un objeto.
+
+#### El orden en que se construye un objeto
+
+Cuando creamos un objeto de una subclase, Java no ejecuta solo su constructor. La **primera** instrucción de cualquier constructor es la llamada al constructor de la superclase, `super(...)`, aunque no la escribamos (lo vimos en [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/7. Acceso a la superclase\|7. Acceso a la superclase]]). Así, el orden es:
+
+1. El constructor de la superclase.
+2. **Después**, se inicializan los atributos propios de la subclase (los que tienen un valor asignado en su declaración) y se ejecuta el resto de su constructor.
+
+Es decir, **mientras se ejecuta el constructor de la superclase, la parte de la subclase todavía no está preparada**: sus atributos valen `null`, `0` o `false`.
+
+#### Qué puede salir mal
+
+Por el **polimorfismo** ([[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/8. Polimorfismo, sobreescritura, sobrecarga\|8. Polimorfismo, sobreescritura, sobrecarga]]), cuando se llama a un método, Java ejecuta la versión del **objeto real**, no la de la clase donde está escrita la llamada. Esto también ocurre dentro de un constructor.
+
+Veamos un ejemplo. La clase `Empleado` valida el nombre con su *setter*, al que llama desde el constructor:
+
+```java
+public class Empleado {
+    protected String nombre;
+
+    public Empleado(String nombre) {
+        setNombre(nombre);   // llama a un método que se puede sobrescribir
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = (nombre == null || nombre.isBlank()) ? "Sin nombre" : nombre;
+    }
+}
+```
+
+Ahora, alguien crea una subclase que añade un prefijo a los nombres y sobrescribe `setNombre`:
+
+```java
+public class Becario extends Empleado {
+    private String prefijo = "[Becario] ";
+
+    public Becario(String nombre) {
+        super(nombre);
+    }
+
+    @Override
+    public void setNombre(String nombre) {
+        super.setNombre(prefijo + nombre);   // usa un atributo de Becario
+    }
+}
+```
+
+Esperamos que `new Becario("Lucía")` se llame «[Becario] Lucía». Pero se llama **«nullLucía»**. ¿Por qué?
+
+| Paso | Qué se ejecuta | Valor de `prefijo` |
+|---|---|---|
+| 1 | Empieza el constructor de `Empleado` (por el `super(nombre)`) | `null` (aún no se ha asignado) |
+| 2 | Llama a `setNombre("Lucía")`: **la versión de `Becario`** | `null` |
+| 3 | `null + "Lucía"` → `"nullLucía"` | `null` |
+| 4 | Termina `super(...)` y se asigna `prefijo = "[Becario] "` | `"[Becario] "` (demasiado tarde) |
+
+El método sobrescrito se ha ejecutado sobre un **objeto a medio construir**. El compilador no da ningún error: el fallo solo aparece al ejecutar, y es difícil de encontrar.
+
+#### La solución: `final`
+
+Un método `final` **no se puede sobrescribir**:
+
+```java
+public final void setNombre(String nombre) { … }
+```
+
+Si ahora alguien intenta sobrescribir `setNombre` en `Becario`, el código **no compila**. Así, el constructor de `Empleado` siempre ejecuta su propia versión, la que sabemos que funciona. El problema se detecta al compilar, no al ejecutar.
+
+> [!TIP] Regla práctica
+> Un constructor no debería llamar a métodos que las subclases puedan sobrescribir. Si necesita llamarlos, decláralos **`final`** o **`private`** (un método privado tampoco se puede sobrescribir, porque las subclases no lo ven).
+
+> [!NOTE] ¿Y si el método tiene que poder sobrescribirse?
+> A veces queremos precisamente que cada subclase dé su propia versión de un método al que llama el constructor, por ejemplo uno que compruebe si un dato es válido según el tipo de objeto. En ese caso no puede ser `final`. Es seguro solo si las versiones sobrescritas **no usan atributos de la subclase**, sino únicamente miembros `static` (constantes y métodos estáticos), que pertenecen a la clase y ya tienen valor antes de crear ningún objeto. Conviene dejarlo explicado en el javadoc.
+>
+> El compilador avisa de estas situaciones con el *warning* **this-escape** («el objeto se usa antes de que la subclase esté completamente inicializada»). Si sabemos que en nuestro caso es seguro, podemos desactivarlo en ese constructor con `@SuppressWarnings("this-escape")`.
 
 # 10. Interfaces
 
@@ -1515,6 +1601,7 @@ Existen otras diferencias aún más sutiles, desde luego. Por ejemplo, como una 
 
 
 > Aula Informática. (2022w, mayo 11). _Programación Java - Programación Orientada a Objetos - Interfaces_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=mHqXN2zt7PA
+
 
 # 11. Herencia vs. Interfaces
 
@@ -2096,7 +2183,7 @@ La anidación de clases, aunque a veces es apropiada, puede dar lugar a situacio
 
 # 15. Buenas prácticas
 
-En esta unidad las clases dejan de ser simples contenedores de datos: se relacionan entre sí, heredan unas de otras y se usan a través de interfaces. Los errores de diseño **no siempre impiden compilar**, pero hacen que un programa sea frágil: un cambio en una clase rompe otras, o un método sobrescrito no se llega a ejecutar nunca.
+En esta unidad las clases dejan de ser simples contenedores de datos: **se relacionan** entre sí, **heredan** unas de otras y se usan a través de **interfaces**. Los errores de diseño **no siempre impiden compilar**, pero hacen que un programa sea frágil: un cambio en una clase rompe otras, o un método sobrescrito no se llega a ejecutar nunca.
 
 Cada caso muestra el código **incorrecto** (❌), el **correcto** (✅) y el **porqué**. Lo visto en las buenas prácticas de la [[Asignaturas/1DAM_Programación/Apuntes/Unidad 02/11. Buenas prácticas\|Unidad 02]] y de la [[Asignaturas/1DAM_Programación/Apuntes/Unidad 03/9. Buenas prácticas\|Unidad 03]] sigue valiendo.
 
@@ -2321,6 +2408,25 @@ Cuenta copia = new Cuenta(original);
 
 En Java no se controla cuándo se destruye un objeto, y `finalize()` está obsoleto. Si una clase abre un recurso (un fichero, una conexión), ofrece un método para cerrarlo. Ver [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/3. Constructores#3.5. Destructores\|3.5. Destructores]].
 
+### 15.4.4. Los métodos que llama el constructor, `final` o `private`
+
+Si el constructor llama a un método que una subclase puede sobrescribir (como el `setSaldo` de 15.4.1), se ejecutará la versión de la subclase **antes de que esta haya inicializado sus atributos**, sobre un objeto a medio construir. Ver [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/9. Elementos abstractos y finales#9.2.1. Métodos `final` y constructores\|9.2.1. Métodos final y constructores]].
+
+```java
+// ❌ Una subclase puede sobrescribir setSaldo y usar atributos que aún valen null o 0
+public Cuenta(String titular, double saldo) {
+    this.titular = titular;
+    setSaldo(saldo);
+}
+
+public void setSaldo(double saldo) { … }
+
+// ✅ El constructor siempre ejecuta esta versión
+public final void setSaldo(double saldo) { … }
+```
+
+Si el método tiene que poder sobrescribirse, las versiones de las subclases solo deben usar miembros `static`, y conviene explicarlo en el javadoc.
+
 ## 15.5. Herencia
 
 > Teoría: [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/6. Herencia\|6. Herencia]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/7. Acceso a la superclase\|7. Acceso a la superclase]], [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/11. Herencia vs. Interfaces\|11. Herencia vs. Interfaces]]
@@ -2542,6 +2648,25 @@ Antes de entregar, repasa:
 
 # Referencias
 
+## Material base
+
+El contenido de la unidad se basa en el material de Alfredo Moreno Vozmediano:
+
+
+<div class="transclusion internal-embed is-loaded"><div class="markdown-embed">
+
+
+
+> [!info]
+> &copy; Departamento de Informática del IES Celia Viñas
+> ![by-nc-sa.png|150](https://upload.wikimedia.org/wikipedia/commons/4/4b/CC_BY-NC-SA.svg)
+> 
+> El contenido original ha sido escrito por &copy; **[Alfredo Moreno Vozmediano](https://www.instagram.com/amvozmediano/)** y está bajo licencia Creative Commons **[Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/)**, que permite su libre distribución, comunicación pública y adaptación sin fines lucrativos, siempre que se cite la autoría y se indique si se han realizado cambios. No se permite el uso comercial.
+> Este material toma como base la obra del compañero Alfredo y, con su permiso, se han ido realizando cambios.
+
+</div></div>
+
+
 ## Bibliografía
 
 Bloch, J. (2018). *Effective Java* (3.ª ed.). Addison-Wesley.
@@ -2561,7 +2686,3 @@ Oracle. (s. f.-c). *Interfaces*. The Java Tutorials. https://docs.oracle.com/jav
 ## Otros recursos
 
 Refactoring.Guru. (s. f.). *Singleton*. https://refactoring.guru/es/design-patterns/singleton
-
-> [!NOTE] Vídeos
-> Los vídeos de apoyo están incrustados al final de cada apartado.
-
