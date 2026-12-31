@@ -100,7 +100,7 @@ El conjunto de miembros de una clase declarados como públicos y protegidos cons
 
 ## 1.4. Niveles de acceso a una clase
 
-También se puede controlar el nivel de acceso a una clase, declarándola como pública o como privada. En el primer caso, cualquier otra clase puede usarla, por ejemplo, para instanciar objetos. En el segundo, sólo podrán hacerlo otras clases de su propio paquete. 
+También se puede controlar el nivel de acceso a una clase, declarándola como pública (`public`) o sin ningún modificador (acceso de paquete). En el primer caso, cualquier otra clase puede usarla, por ejemplo, para instanciar objetos. En el segundo, sólo podrán hacerlo otras clases de su propio paquete. Ojo: una clase de este tipo no puede declararse `private`; el compilador no lo admite. 
 
 ### Clase pública
 
@@ -141,7 +141,7 @@ class NaveEspacial {
         return this.vidas; 
     }
 
-    public int setVidas(int vidas) {  
+    public void setVidas(int vidas) {  
         /*
         Aquí usamos this para distinguir el parámetro "vidas"
         del atributo "vidas"  
@@ -163,32 +163,51 @@ Pues bien, la clase `Object`, la madre de todas las clases de Java, dispone de v
 
 * **`clone()`**: para clonar o hacer una copia de un objeto.
 
-  El método `clone()` hace lo que se llama una ***copia superficial***, es decir, hace que los dos objetos, el original y el clonado, referencien a la misma zona de memoria. Así, los cambios en el estado del objeto clonado afectarán al original. Si deseamos un clonado completo, con zonas de memoria diferenciadas (se llama un *copia en profundidad*), debemos *sobreescribir* el método `clone()`. La sobreescritura consiste en desechar el método clone() heredado para establecer uno propio mejor adaptado a la clase que estamos definiendo.
+  El método `clone()` hace lo que se llama una ***copia superficial***, es decir, crea un objeto nuevo y copia en él, uno a uno, los valores de los atributos del original. Si un atributo es de un tipo primitivo, como `vidas`, cada objeto tendrá el suyo. Pero si el atributo es otro objeto, lo que se copia es su referencia, así que el original y el clonado compartirán ese objeto interno y los cambios que se hagan en él se verán desde los dos. Si deseamos un clonado completo, en el que también se copien los objetos internos (se llama *copia en profundidad*), debemos programarlo nosotros al *sobreescribir* el método `clone()`. La sobreescritura consiste en desechar el método `clone()` heredado para establecer uno propio mejor adaptado a la clase que estamos definiendo.
+
+  De hecho, para usar `clone()` siempre hay que sobreescribirlo: en `Object` está declarado como `protected`, y la clase debe indicar que admite copias con `implements Cloneable` (lo entenderás mejor cuando veamos los [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/10. Interfaces\|interfaces]]). La versión más sencilla se limita a llamar al `clone()` heredado:
 
   ```java
-  nave1 = new NaveEspacial();
-  nave2 = (NaveEspacial) nave1.**clone**();
-  ```
-  
-* **`equals()`**: para comparar dos objetos byte a byte y ver si son iguales.
+  class NaveEspacial implements Cloneable {
+      private int vidas;
 
-  El método `equals()` hace una comparación superficial, es decir, mira si los dos objetos comparten la misma zona de memoria. Para hacer una comparación en profundidad, mirando el estado del objeto, *es necesario sobreescribir el método `equals()`*. Es, por lo tanto, un caso parecido al de `clone()`
+      @Override
+      public NaveEspacial clone() {
+          try {
+              return (NaveEspacial) super.clone(); // Copia superficial
+          } catch (CloneNotSupportedException e) {
+              throw new AssertionError(e); // No ocurre: la clase es Cloneable
+          }
+      }
+  }
+  ```
+
+  Y se usa así:
 
   ```java
-  nave1 = new NaveEspacial();
-  nave2 = (NaveEspacial) nave1.clone();
+  NaveEspacial nave1 = new NaveEspacial();
+  NaveEspacial nave2 = nave1.clone();
+  ```
   
-  if (nave1.equals(nave2))
-      System.out.println("nave1 y nave2 son iguales según equals()");
+* **`equals()`**: para comparar dos objetos y ver si son iguales.
 
+  El método `equals()` hace una comparación superficial, es decir, mira si las dos variables apuntan al mismo objeto, a la misma zona de memoria. Para hacer una comparación en profundidad, mirando el estado del objeto, *es necesario sobreescribir el método `equals()`*. Es, por lo tanto, un caso parecido al de `clone()`
+
+  ```java
+  NaveEspacial nave1 = new NaveEspacial();
+  NaveEspacial nave2 = nave1.clone(); // Otro objeto, con los mismos valores
+  NaveEspacial nave3 = nave1;         // El mismo objeto
+
+  System.out.println(nave1.equals(nave2)); // false, si no sobreescribimos equals()
+  System.out.println(nave1.equals(nave3)); // true
   ```
 
 
-* **`toString()`**: devuelve el nombre de la clase a la que pertenece el objeto. 
+* **`toString()`**: devuelve un texto que representa al objeto. 
 
-  En el caso del objeto `nave1` del ejemplo anterior, la llamada a `nave1.toString()` nos devolverá algo parecido a `NaveEspacial@263ac5`. Se trata del nombre de la clase y de la dirección de memoria donde el objeto está alojado. 
+  En el caso del objeto `nave1` del ejemplo anterior, la llamada a `nave1.toString()` nos devolverá algo parecido a `NaveEspacial@263ac5`. Se trata del nombre de la clase y, tras la `@`, del código *hash* del objeto en hexadecimal: un número que sirve para identificarlo, pero que no es su dirección de memoria. Lo habitual es sobreescribir `toString()` para que muestre algo más útil. 
 
-* **`finalize()`**: para borrar definitivamente el objeto y liberar los recursos que ocupaba (generalmente, memoria). Es invocado automáticamente por el recolector de basura de la JVM y nosotros no tenemos que hacer nada con él. Véase el apartado sobre destructores al final de este tema para más información.
+* **`finalize()`**: lo invocaba el recolector de basura de la JVM antes de eliminar el objeto. Está **obsoleto desde Java 9** y no debe usarse. Véase [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/3. Constructores#3.5. Destructores\|3.5. Destructores]] para más información.
 
 # 2. ¿De clase o de instancia?
 
@@ -202,7 +221,7 @@ Y ahora, programador pringado, ponte a buscar el error. Tienes un millón de lí
 
 Este es el motivo por el que las variables globales ***no deberían ser usadas nunca, jamás, bajo ninguna circunstancia***. Aunque a veces parezcan una solución fácil solo lo son a corto plazo y al final te estallarán en la cara. Y todo, repito, *todo* lo que hagas con variables globales también lo puedes hacer sin ellas. Así que no hay más que hablar. Fin de la historia. 
 
-**En Java no existen variables globales**. Java es un lenguaje serio. Lo más parecido que encontrarás son los **atributos de clase** o **atributos `static`**, que de los dos modos pueden llamarse. Estos funcionan de la siguiente manera: lo declaras como `static`, y luego instancias un objeto de esa clase. El atributo `static` se crea, junto con todos los demás, y se quedan guardaditos dentro de la variable. Luego creas otro objeto de la misma clase, y viene lo raro: el atributo declarado como `static` no se crea, sino que se comparte con el objeto que ya existe. El resto de atributos y métodos sí se crean y se asignan al nuevo objeto, pero el `static` no, ése es compartido por todos los objetos de la misma clase. 
+**En Java no existen variables globales**. Java es un lenguaje serio. Lo más parecido que encontrarás son los **atributos de clase** o **atributos `static`**, que de los dos modos pueden llamarse. Estos funcionan de la siguiente manera: lo declaras como `static`, y luego instancias un objeto de esa clase. El atributo `static` ya existía antes que el objeto, porque se crea una sola vez, cuando se usa la clase por primera vez, y se queda guardadito en la clase. Los demás atributos se crean con el objeto. Luego creas otro objeto de la misma clase, y viene lo raro: el atributo declarado como `static` no se vuelve a crear, sino que se comparte con el objeto que ya existe. El resto de atributos y métodos sí se crean y se asignan al nuevo objeto, pero el `static` no, ése es compartido por todos los objetos de la misma clase. 
 
 > [!warning] ¡Aviso de peligro! 
 > Los atributos `static` se parecen tanto, pero tanto, tanto, a las variables globales, que deberías tener una muy buena excusa para utilizarlos. 
@@ -219,26 +238,26 @@ public class NaveEspacial {
     vidas++;  
   }
 
-  public getNaves() { return naves; }  
-  public getVidas() { return vidas; }  
+  public int getNaves() { return naves; }  
+  public int getVidas() { return vidas; }  
 }
 ```
 
-El atributo naves es `static`. Se trata de un contador de objetos, es decir, nos va a llevar la cuenta de cuántos objetos naveEspacial hemos creado. Se incrementará en uno cada vez que se cree una nave (ver constructor), y, como es compartido por todas las naves, irá acumulando el número de objetos creados.  
+El atributo naves es `static`. Se trata de un contador de objetos, es decir, nos va a llevar la cuenta de cuántos objetos `NaveEspacial` hemos creado. Se incrementará en uno cada vez que se cree una nave (ver constructor), y, como es compartido por todas las naves, irá acumulando el número de objetos creados.  
 
-El atributo vidas, en cambio, es normal. Se le llama **atributo de instancia**. Aunque también se incrementa en el constructor, será un atributo recién creado con el objeto y, por lo tanto, siempre valdrá 0\. 
+El atributo vidas, en cambio, es normal. Se le llama **atributo de instancia**. Aunque también se incrementa en el constructor, será un atributo recién creado con el objeto y, por lo tanto, siempre valdrá 1: empieza en 0 y el constructor lo incrementa una sola vez. 
 
 Por lo tanto, si hacemos esto:
 
 ```java
-naveEspacial nave1 = new NaveEspacial();  
+NaveEspacial nave1 = new NaveEspacial();  
 System.out.println("Nave 1: naves = "  
   + nave1.getNaves()  
   + ", vidas = "  
   + nave1.getVidas()  
 );
 
-naveEspacial nave2 = new NaveEspacial();  
+NaveEspacial nave2 = new NaveEspacial();  
 System.out.println("Nave 2: naves = "  
   + nave2.getNaves()  
   + ", vidas = "  
@@ -249,8 +268,8 @@ System.out.println("Nave 2: naves = "
 ...deberíamos obtener por pantalla esto:
 
 ```bash
-Nave1: naves = 1, vidas = 1   
-Nave2: naves = 2, vidas = 1
+Nave 1: naves = 1, vidas = 1   
+Nave 2: naves = 2, vidas = 1
 ```
 
 ## 2.2. Métodos de clase
@@ -265,7 +284,7 @@ Los métodos de instancia son los normales, lo que hemos estado usando hasta aho
 
 * No pueden acceder a los miembros de instancia (es decir, solo pueden acceder a otros miembros `static`) 
 
-No hace falta que te pongamos ejemplos de métodos `static` en clases de ejemplo como naveEspacial o miNumero, porque ya has usado muchos, a lo mejor sin darte cuenta. 
+No hace falta que te pongamos ejemplos de métodos `static` en clases de ejemplo como `NaveEspacial` o `MiNumero`, porque ya has usado muchos, a lo mejor sin darte cuenta. 
 
 El caso más claro es main(), más conocido como `public static void main()`, ¿o no te sale esa retahíla de forma automática? Tal vez la primera vez que lo escribiste te preguntaste qué demonios significaba. Ahora lo sabes: public, porque puede invocarse desde cualquier sitio (el IDE, la consola del sistema operativo...), void porque no devuelve valor alguno, y `static` porque puede ejecutarse sin instanciar un objeto de la clase que lo contiene. ¿Quién iba a instanciar el objeto, si el programa empieza precisamente por aquí?
 
@@ -308,7 +327,7 @@ Cuando asignamos la variable `x` a otra variable entera, llamémosla `y`, lo que
 
 **Pero con los objetos es distinto**. Como sucedía con el paso de parámetros, cuando se asigna un objeto a otro no se copian sus valores, sino que se asigna la dirección de memoria de un objeto al otro. 
 
-Así, imagina un objeto `p` de tipo `Persona`. Este objeto ocupará más de 32 bits (tiene que almacenar todas sus variables miembro - atributos - y todo su código - métodos -). Supongamos que ocupa 200 bytes, por decir algo, y que el sistema le asigna la dirección 10037. Esto significa que el objeto `p` ocupará la dirección `10037` de memoria y las 199 siguientes, es decir, de la `10037` a la `100ff`. 
+Así, imagina un objeto `p` de tipo `Persona`. Este objeto ocupará más de 32 bits (tiene que almacenar todas sus variables miembro - atributos - y todo su código - métodos -). Supongamos que ocupa 201 bytes, por decir algo, y que el sistema le asigna la dirección 10037. Esto significa que el objeto `p` ocupará la dirección `10037` de memoria y las 200 siguientes, es decir, de la `10037` a la `100ff`. 
 
 ![ud04_objeto_en_menoria_01.png](/img/user/adjuntos/1DAM_Programacion/Unidad_04/ud04_objeto_en_menoria_01.png)
 
@@ -347,18 +366,18 @@ public class Test {
         Persona p2 = new Persona();
         p1.setNombre("Anselmo");
         p2.setNombre("Santiago");
-        System.out.println("El nombre de p1 es:" + p1.getNombre());
-        System.out.println("El nombre de p2 es:" + p2.getNombre());
+        System.out.println("El nombre de p1 es: " + p1.getNombre());
+        System.out.println("El nombre de p2 es: " + p2.getNombre());
         
         p2 = p1;
         System.out.println("Después de hacer p2 = p1:");
-        System.out.println("El nombre de p1 es:" + p1.getNombre());
-        System.out.println("El nombre de p2 es:" + p2.getNombre());
+        System.out.println("El nombre de p1 es: " + p1.getNombre());
+        System.out.println("El nombre de p2 es: " + p2.getNombre());
         
         p2.setNombre("Ana");
-        System.out.println("Después cambiar el nombre de p2:");
-        System.out.println("El nombre de p1 es:" + p1.getNombre());
-        System.out.println("El nombre de p2 es:" + p2.getNombre());
+        System.out.println("Después de cambiar el nombre de p2:");
+        System.out.println("El nombre de p1 es: " + p1.getNombre());
+        System.out.println("El nombre de p2 es: " + p2.getNombre());
     }   
 }
 ```
@@ -392,7 +411,9 @@ Vamos a añadir un constructor copia a nuestra clase Persona:
 class Persona {  
   private String nombre;
 
-  public Persona (Persona p) { // Constructor copia  
+  public Persona() { } // Constructor sin parámetros
+
+  public Persona(Persona p) { // Constructor copia  
     this.nombre = p.getNombre();
   }
 
@@ -406,7 +427,9 @@ class Persona {
 }
 ```
 
-Mira el constructor. Recibe como parámetro otra persona, y obtiene el valor de sus atributos (solo uno, porque nuestra clase solo tiene uno, pero podrían ser más) para asignarlos a sus propios atributos. 
+Mira el constructor copia. Recibe como parámetro otra persona, y obtiene el valor de sus atributos (solo uno, porque nuestra clase solo tiene uno, pero podrían ser más) para asignarlos a sus propios atributos. 
+
+Fíjate también en que hemos escrito el constructor sin parámetros. Antes no hacía falta, porque lo añadía el compilador, pero solo lo hace si la clase no define ninguno. Al añadir el constructor copia, dejaría de existir y `new Persona()` no compilaría. 
 
 No es difícil imaginarse cómo podríamos ahora copiar los datos de una persona en otra sin igualar los objetos:
 
@@ -414,14 +437,15 @@ No es difícil imaginarse cómo podríamos ahora copiar los datos de una persona
 public class Test {  
   public static void main(String[] args) {  
     Persona p1 = new Persona();
+    p1.setNombre("Anselmo");
     Persona p2 = new Persona(p1); // Aquí usamos el constructor copia
-    System.out.println("El nombre de p1 es:" + p1.getNombre());
-    System.out.println("El nombre de p2 es:" + p2.getNombre());
+    System.out.println("El nombre de p1 es: " + p1.getNombre());
+    System.out.println("El nombre de p2 es: " + p2.getNombre());
     
     p2.setNombre("Ana");
-    System.out.println("Después cambiar el nombre de p2:");
-    System.out.println("El nombre de p1 es:" + p1.getNombre());
-    System.out.println("El nombre de p2 es:" + p2.getNombre());
+    System.out.println("Después de cambiar el nombre de p2:");
+    System.out.println("El nombre de p1 es: " + p1.getNombre());
+    System.out.println("El nombre de p2 es: " + p2.getNombre());
   }   
 }
 ```
@@ -531,7 +555,7 @@ class Ejemplo {
 
 En Java **no existen los destructores**. Fin de la sección. 
 
-Bueno, explíquemoslo un poco. Los destructores son comunes en otros lenguajes orientados a objetos, en particular en C++. Se encargan de **liberar los recursos** que el objeto está ocupando antes de que éste deje de existir (por ejemplo, cerrar un archivo abierto, o una conexión con una base de datos, un una zona de memoria reservada). Son invocados automáticamente cuando la variable del objeto va a dejar de existir. 
+Bueno, expliquémoslo un poco. Los destructores son comunes en otros lenguajes orientados a objetos, en particular en C++. Se encargan de **liberar los recursos** que el objeto está ocupando antes de que éste deje de existir (por ejemplo, cerrar un archivo abierto, o una conexión con una base de datos, o una zona de memoria reservada). Son invocados automáticamente cuando la variable del objeto va a dejar de existir. 
 
 Los destructores, en C++, dejan bajo la responsabilidad del programador la liberación de recursos y los programadores, como todas las personas, a veces somos muy irresponsables. 
 
@@ -627,16 +651,16 @@ public class Test {
     public static void main(String[] args) {  
         Persona p = new Persona();   // Creamos un objeto Persona
         p.setNombre("Anselmo");      // Le asignamos un nombre
-        System.out.println("El nombre es:" + p.getNombre());
+        System.out.println("El nombre es: " + p.getNombre());
         
         cambiarNombre(p); // Este método recibe el objeto p y le cambia el nombre
-        System.out.println("El nombre es:" + p.getNombre());  
+        System.out.println("El nombre es: " + p.getNombre());  
     }
     
     private static void cambiarNombre(Persona p) {
         p = new Persona();
         p.setNombre("Santiago");
-        System.out.println("El nombre es:" + p.getNombre());
+        System.out.println("El nombre es: " + p.getNombre());
     }  
 }
 ```
@@ -657,7 +681,7 @@ Si cambiamos el código del método `cambiarNombre()` y lo dejamos así:
 ...  
 private static void cambiarNombre(Persona p) {  
   p.setNombre("Santiago");  
-  System.out.println("El nombre es:" + p.getNombre());  
+  System.out.println("El nombre es: " + p.getNombre());  
 }  
 ...
 ```
@@ -821,7 +845,6 @@ Aunque estos detalles pueden cambiar, el procedimiento básico será el mismo co
 
 # 6. Herencia
 
-
 La herencia es un poderosísimo modo de **reutilizar código**. Cuando una clase deriva de otra, o extiende de otra o es hija de otra, *hereda* todos sus atributos y métodos. Es decir, hereda datos y código, como en la vida real heredamos los ojos marrones o la tendencia a la calvicie. Una clase derivada, o clase hija o **subclase**, puede **sobrescribir** algunos de esos miembros (redefinirlos a su manera; lo veremos en detalle en [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/8. Polimorfismo, sobreescritura, sobrecarga\|8. Polimorfismo, sobreescritura, sobrecarga]]) y también **sobrecargarlos**, para adaptarlos a sus necesidades o ampliarlos.
 
 En otras palabras, la clase madre o **superclase** es una **generalización** y sus **subclases** son **especializaciones** de aquella.
@@ -878,14 +901,14 @@ public class Circulo extends FiguraGeometrica {
 }
 ```
 
-Las clases rectángulo y círculo son idénticas a las del ejemplo del interfaz, salvo que ahora usan `extends` en lugar de `implements` para indicar que **derivan, extienden o heredan** de `FiguraGeometrica`.
+Las clases rectángulo y círculo usan `extends` para indicar que **derivan, extienden o heredan** de `FiguraGeometrica`.
 
 En un diagrama UML básico, esta herencia se expresaría así:
 
 ![ud04_uml_herencia.png](/img/user/adjuntos/1DAM_Programacion/Unidad_04/ud04_uml_herencia.png)
 > Diagrama UML que muestra cómo `Rectangulo` y `Circulo` heredan de `FiguraGeometrica`.
 
-Esto significa que heredan todos los datos y métodos de `FiguraGeometrica`. Tanto rectángulo como círculo dispondrán de los atributos `color` y `tieneBorde` y podran ejecutar los métodos `getColor()` y `setColor()` definidos en `FiguraGeometrica`. Por lo tanto, podemos hacer algo como esto:
+Esto significa que heredan todos los datos y métodos de `FiguraGeometrica`. Tanto rectángulo como círculo dispondrán de los atributos `color` y `tieneBorde` y podrán ejecutar los métodos `getColor()` y `setColor()` definidos en `FiguraGeometrica`. Por lo tanto, podemos hacer algo como esto:
 
 ```java
 Circulo c = new Circulo(2);  
@@ -896,25 +919,27 @@ c.setBorde(false);
 r.setColor("Verde");  
 r.setBorde(true);
 
-System.out.println("El círculo es de color " + c.getColor()); System.out.println("Área del círculo " + c.area());  
+System.out.println("El círculo es de color " + c.getColor());  
+System.out.println("Área del círculo " + c.area());  
 if (c.getBorde()) {  
     System.out.println("El círculo tiene borde.");  
 }
 
-System.out.println("El rectángulo es de color " + r.getColor()); System.out.println("Área del rectángulo " + r.area());  
+System.out.println("El rectángulo es de color " + r.getColor());  
+System.out.println("Área del rectángulo " + r.area());  
 if (r.getBorde()) {  
     System.out.println("El rectángulo tiene borde.");  
 }
 ```
 
-Aunque los métodos `setColor()`, `setBorde()`, `getColor()` y `setBorde()` no están definidos en las clases círculo ni rectángulo, **han sido heredados** de su superclase y pueden utilizarse como propios. Así se reutiliza el código de forma simple y elegante, sin necesidad de hacer *copy-paste*.
+Aunque los métodos `setColor()`, `setBorde()`, `getColor()` y `getBorde()` no están definidos en las clases círculo ni rectángulo, **han sido heredados** de su superclase y pueden utilizarse como propios. Así se reutiliza el código de forma simple y elegante, sin necesidad de hacer *copy-paste*.
 
 > [!info] 💡 A propósito 💡 
 > Cuando un programador se descubre a sí mismo haciendo *copy-paste*, debería encendérsele la luz de alarma dentro de la cabeza, porque eso significa que **no está aprovechando el mecanismo de herencia** de la <abbr title="Object Oriented Programming">OOP</abbr> y que, por lo tanto, su estructura de clases está probablemente mal planteada.
 
 Por eso definir de forma independiente los métodos `perimetro()` y `area()` no es lo más correcto, ya que podríamos ponerles nombres distintos a las mismas funcionalidades, además de olvidar implementar alguno en una figura que otra. Para tener homogeneidad, lo mejor es añadirlos a la superclase `FiguraGeometrica`. El problema es que la superclase no puede calcular estas medidas ya que no es una figura específica y **no sabe cómo hacerlo** porque no sabe qué figuras se van a implementar.
 
-En estos casos, cuando **todas las subclases** deben tener la responsabilidad de implementar algo pero cada una debe hacerlo de una forma concreta, usamos los **métodos abstractos** de la misma forma que en los interfaces:
+En estos casos, cuando **todas las subclases** deben tener la responsabilidad de implementar algo pero cada una debe hacerlo de una forma concreta, usamos los **métodos abstractos**, que se declaran pero no se implementan:
 
 ```java
 public abstract class FiguraGeometrica {  
@@ -925,23 +950,25 @@ public abstract class FiguraGeometrica {
     public String getColor() { return color; }
 
     public void setBorde(boolean borde) { tieneBorde = borde; }  
-    public String getBorde() { return tieneBorde; }
+    public boolean getBorde() { return tieneBorde; }
 
     public abstract double area();  
     public abstract double perimetro();  
 }
 ```
 
-Se puede observar que aquí se usa el modificador **`abstract`**, que no se usaba en los interfaces, tanto en los métodos como en la clase. El motivo es sencillo: si una clase tiene al menos un método abstracto (definido pero no implementado) la clase no puede instanciarse porque ese método sería un “cuerpo extraño”. Así que **la clase también debe ser abstracta**. Esto significa que **no puede instanciarse ningún objeto a partir de ella**:
+Se puede observar que aquí se usa el modificador **`abstract`** tanto en los métodos como en la clase. El motivo es sencillo: si una clase tiene al menos un método abstracto (definido pero no implementado) la clase no puede instanciarse porque ese método sería un “cuerpo extraño”. Así que **la clase también debe ser abstracta**. Esto significa que **no puede instanciarse ningún objeto a partir de ella**:
 
 ```java
 FiguraGeometrica figura = new FiguraGeometrica(); // Error de compilación
 ```
 
-**Las subclases tienen la obligación de implementar estos métodos abstractos** (de la misma forma que ocurría con los interfaces), por lo que es una buena práctica añadir la anotación **`@Override`** en ambos métodos al igual que se hacía con el interfaz.
+**Las subclases tienen la obligación de implementar estos métodos abstractos** (salvo que también sean abstractas), por lo que es una buena práctica añadir la anotación **`@Override`** en ambos métodos. Algo parecido ocurre con los interfaces, que veremos en [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/10. Interfaces\|10. Interfaces]].
+
 
 > - Aula Informática. (2022u, mayo 5). _Programación Java - Programación Orientada a Objetos - Herencia I_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=OmkvNQ94eH8
 > - Aula Informática. (2022v, mayo 5). _Programación Java - Programación Orientada a Objetos - Herencia II_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=VJSoVMrjw80
+
 
 # 7. Acceso a la superclase
 
@@ -964,11 +991,11 @@ class Vehiculo {
 class Bicicleta extends Vehiculo {  
     private int tamRueda; // Tamaño de rueda
     protected String marca;   
-    public setMarca(String m1, String m²) {   
+    public void setMarca(String m1, String m2) {   
         super.marca = m1;   
         this.marca = m2;   
     }   
-    public void setTamRueda(double t) { tamRueda = c; }   
+    public void setTamRueda(int t) { tamRueda = t; }   
     public int getTamRueda() { return tamRueda; }   
     public void info() {   
         super.info();   
@@ -998,15 +1025,15 @@ b.info();
 Lo que obtendremos por la pantalla será: 
 
 ```
-Soy un vehículo de marca BH.   
-Soy una bicicleta de marca Easymotion y de tamaño de rueda 28 pulgadas. 
+Soy un vehículo de la marca BH   
+Soy una bicicleta de marca Easymotion y tamaño de rueda 28 pulgadas
 ```
 
 Los motivos por los que hemos obtenido esta salida por consola son estos: 
 
 * Primero, el método `setMarca()` estableció el valor de la marca de la superclase en "BH" y el de la clase actual en "Easymotion" 
 
-* Después, el método `info()` invocó en primer lugar al método `info()` de su superclase, que dio lugar a la primera línea ("Soy un vehículo de marca BH"), y después el método imprimió la segunda línea. 
+* Después, el método `info()` invocó en primer lugar al método `info()` de su superclase, que dio lugar a la primera línea ("Soy un vehículo de la marca BH"), y después el método imprimió la segunda línea. 
 
 Esta misma forma de proceder puede aplicarse a los constructores. Así, si creamos un constructor para `Vehículo` capaz de recibir la marca, y otro para `Bicicleta` que reciba los nombres de las marcas de la clase madre y la suya propia, podríamos hacer esto: 
 
@@ -1016,7 +1043,8 @@ class Vehiculo {
     Vehiculo(String m) { marca = m; }   
     ...   
 }   
-class Bicicleta {   
+class Bicicleta extends Vehiculo {   
+    protected String marca;   
     Bicicleta(String m1, String m2) {   
         super(m1);   
         this.marca = m2;   
@@ -1468,6 +1496,7 @@ Si ahora alguien intenta sobrescribir `setNombre` en `Becario`, el código **no 
 >
 > El compilador avisa de estas situaciones con el *warning* **this-escape** («el objeto se usa antes de que la subclase esté completamente inicializada»). Si sabemos que en nuestro caso es seguro, podemos desactivarlo en ese constructor con `@SuppressWarnings("this-escape")`.
 
+
 # 10. Interfaces
 
 Una interfaz es un paso más allá de las clases abstractas que vimos en [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04/9. Elementos abstractos y finales\|9. Elementos abstractos y finales]]: es como una clase **totalmente abstracta**, un **contrato** que puede tener atributos y las definiciones de sus métodos, pero sin código dentro de estos. En otras palabras, contiene **métodos abstractos**.
@@ -1598,7 +1627,6 @@ Esto con los **interfaces** no ocurre, y es la gran (y sutil) diferencia entre u
 Una figura geométrica y un vehículo no tienen nada que ver: difícilmente podríamos imaginar una estructura de clases en las que unas acaben derivando de otras. Y, sin embargo, todas ellas pueden implementar el interfaz `Drawable`.
 
 Existen otras diferencias aún más sutiles, desde luego. Por ejemplo, como una clase puede implementar varios interfaces a la vez, supone **una especie de herencia múltiple camuflada** (ya que, recuerda, **en Java no está permitida la herencia múltiple**). Pero estas cuestiones son demasiado sutiles para un libro que de introducción como este. Todo llegará a su debido tiempo, y con lo que hemos hablado aquí ya puedes hacer muchas, muchísimas cosas.
-
 
 > Aula Informática. (2022w, mayo 11). _Programación Java - Programación Orientada a Objetos - Interfaces_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=mHqXN2zt7PA
 
@@ -1739,6 +1767,7 @@ Bloch, J. (2018). *Effective Java* (3.ª ed.). Addison-Wesley.
 
 Martin, R. C. (2017). *Clean Architecture: A craftsman's guide to software structure and design*. Prentice Hall.
 
+
 # 12. Declaración específica y genérica
 
 ## 12.1. Específica
@@ -1862,6 +1891,7 @@ System.out.println(cuadrado.quienSoy());  // ❌ Error de compilación
 ```
 
 Ya que `quienSoy()` no es un método declarado en el interfaz `ShapeCalculable`.
+
 
 # 13. ¿De dónde sale este objeto?
 
@@ -2180,6 +2210,7 @@ Interna i = e.new Interna();
 La anidación de clases, aunque a veces es apropiada, puede dar lugar a situaciones confusas para el programador. Solo deberían anidarse las clases cuando esté muy claro que esa estructura responde a la lógica del problema y que la solución obtenida es la más simple posible. Esto sucede, por ejemplo, en clases que van a usarse en un único lugar de todo el sistema.
 
 > Aula Informática. (2022v, mayo 11). _Programación Java - Programación Orientada a Objetos - Inner class_ [Vídeo]. YouTube. https://www.youtube.com/watch?v=DVtZf5eLrX4
+
 
 # 15. Buenas prácticas
 
@@ -2636,6 +2667,7 @@ Antes de entregar, repasa:
 - [ ] Los *getters* no dejan modificar objetos internos.
 - [ ] Los únicos atributos `public static` son constantes (`final`).
 - [ ] Los constructores se encadenan con `this(...)` y llaman a `super(...)`.
+- [ ] Los métodos que llama el constructor son `final` o `private`.
 - [ ] Copio objetos con un constructor copia, no con `=`.
 - [ ] Solo heredo cuando la subclase «es un» tipo de la superclase.
 - [ ] Las subclases no repiten atributos de la superclase.
@@ -2645,6 +2677,7 @@ Antes de entregar, repasa:
 - [ ] Declaro variables y parámetros con el tipo más general posible.
 - [ ] Compruebo el tipo antes de hacer *downcasting*.
 - [ ] Todas las clases están en un paquete con nombre en minúsculas.
+
 
 # Referencias
 
@@ -2686,3 +2719,6 @@ Oracle. (s. f.-c). *Interfaces*. The Java Tutorials. https://docs.oracle.com/jav
 ## Otros recursos
 
 Refactoring.Guru. (s. f.). *Singleton*. https://refactoring.guru/es/design-patterns/singleton
+
+> [!NOTE] Vídeos
+> Los vídeos de apoyo están incrustados al final de cada apartado.
