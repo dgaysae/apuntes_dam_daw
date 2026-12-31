@@ -1063,7 +1063,7 @@ Polimorfismo, sobreescritura y sobrecarga son tres características de la progra
 
 El polimorfismo en programación orientada a objetos consiste en que **un mismo elemento puede adquirir varias formas**.
 
-La manera más habitual en la que encontramos el polimorfismo es en los **métodos**. Pueden existir varias versiones del mismo método con distinta forma, esto es: el mismo nombre pero distintos parámetros, o distinto tipo de retorno. El ejemplo más claro puede apreciarse en el constructor de la clase `Persona`:
+La manera más habitual en la que encontramos el polimorfismo es en los **métodos**. Pueden existir varias versiones del mismo método con distinta forma, esto es: el mismo nombre pero distintos parámetros. El ejemplo más claro puede apreciarse en el constructor de la clase `Persona`:
 
 ```java
 public Persona();                         // Constructor sin parámetros  
@@ -1071,7 +1071,7 @@ public Persona(String nombre);            // Constructor con 1 parámetro
 public Persona(String nombre, int edad);  // Constructor con 2 parámetros
 ```
 
-Este tipo de polimorfismo es resuelto por el intérprete **comparando los parámetros formales con los parámetros actuales** que se usan en la llamada al método, y ejecutando la versión del método que se corresponda con la llamada.
+Este tipo de polimorfismo es resuelto por el compilador **comparando los parámetros formales con los parámetros actuales** que se usan en la llamada al método, y eligiendo la versión del método que se corresponda con la llamada.
 
 Pero hay otra forma de polimorfismo más compleja al tiempo que más potente, y es la que se refiere al **polimorfismo de los objetos pertenecientes a una clase base**. Veámoslo con un ejemplo.
 
@@ -1080,7 +1080,7 @@ Supongamos que tenemos una jerarquía de clases, como el clásico caso de la cla
 ![ud04_uml_herencia_vehiculo_01.png](/img/user/adjuntos/1DAM_Programacion/Unidad_04/ud04_uml_herencia_vehiculo_01.png)
 
 > [!info] Por cierto... 
-> Esto, por cierto, es un **diagrama UML de clases**, una de esas herramientas que usan los arquitectos o analistas del software para diseñar las aplicaciones orientadas a objetos. No es nuestro propósito detenernos en esos asuntos pues, como ya hemos dicho varias veces, para comenzar a diseñar programas orientados a objetos muy complejos necesitarías aprender ingeniería del software. Pero el diagrama de clases es tan útil y tan fácil de entender que es buena idea que te familiarices con él, y resulta tan simple que no requiere mucha explicación. Cada clase es un rectángulo, y tiene dentro su nombre, sus atributos y sus métodos. Las flechas indican la herencia.
+> Esto es un **diagrama UML de clases**, una de esas herramientas que usan los arquitectos o analistas del software para diseñar las aplicaciones orientadas a objetos. No es nuestro propósito detenernos en esos asuntos pues, como ya hemos dicho varias veces, para comenzar a diseñar programas orientados a objetos muy complejos necesitarías aprender ingeniería del software. Pero el diagrama de clases es tan útil y tan fácil de entender que es buena idea que te familiarices con él, y resulta tan simple que no requiere mucha explicación. Cada clase es un rectángulo, y tiene dentro su nombre, sus atributos y sus métodos. Las flechas indican la herencia.
 
 El código en Java que implementa el diagrama anterior es más o menos así:
 
@@ -1098,13 +1098,14 @@ class Automovil extends Vehiculo {
 }
 
 class Todoterreno extends Automovil {  
-    public double getConsumo() { return consumo \* 1.2; }  
+    @Override
+    public double getConsumo() { return consumo * 1.2; }  
 }
 ```
 
 La idea es que los vehículos de tipo `Todoterreno` tendrán un consumo medio cada 100 km. Cuando se comporten como automóviles convencionales (circulando por calles y carreteras), ese será su consumo. Pero cuando circulen por caminos y pistas forestales, su consumo medio habitual se verá incrementado en un 20% (ver clase `Todoterreno`)
 
-Por lo tanto, los vehículos de tipo `Todoterreno` a veces se comportarán como un `Automóvil` y a veces como un `Todoterreno`. **He aquí el polimorfismo de este ejemplo**.
+La idea es que un `Todoterreno` consume un 20 % más que un `Automovil` convencional con el mismo consumo de base. Por eso sobrescribe `getConsumo()`. Así, la misma llamada, `getConsumo()`, da un resultado distinto según la clase del objeto. **He aquí el polimorfismo de este ejemplo**.
 
 Podemos usar las clases anteriores de este modo:  
 
@@ -1129,20 +1130,23 @@ En este ejemplo vemos varios aspectos clave del polimorfismo:
 ((Automovil)v1).setConsumo(4.8);
 ```
 
-Esta conversión hace que, momentáneamente, v1 se comporte como un `Automovil` y no como un `Vehiculo`.
+Esta conversión hace que, momentáneamente, el compilador trate `v1` como un `Automovil` y no como un `Vehiculo`, así que permite llamar a `setConsumo()`. Funciona porque el objeto al que apunta `v1` es realmente un `Automovil`; si no lo fuera, al ejecutar se lanzaría una `ClassCastException`.
 
 En las siguientes líneas repetimos la idea, pero asignando un `Todoterreno` a una variable `Automovil` (`v2`). La pregunta sería:
 
 > [!question]- ¿qué obtendremos en la última línea? ¿El consumo de un `Automovil` (7.0) o el de un `Todoterreno` (8.4, es decir, un 20% más que el consumo medio)?  
 > La respuesta es **8.4**. Y el motivo es que, aunque `v2` es una variable de tipo `Automovil`, está referenciando a un objeto de tipo `Todoterreno`, y el método `getConsumo()` está sobreescrito en esta clase. Por ello, el intérprete de Java preferirá ejecutar el `getConsumo()` de `Todoterreno`.
 
-Sin embargo, sería posible obtener el consumo de `v2` comportándose como un `Automóvil` haciendo una conversión explícita:  
+¿Y si hacemos una conversión explícita para obtener el consumo «como automóvil»?
 
 ```java
-((Automovil)v2).getConsumo();
+((Automovil)v2).getConsumo();   // Sigue devolviendo 8.4
 ```
 
-Por lo tanto, el objeto `v1` puede comportarse como un `Vehículo` o como un `Automóvil`, según nos interese. Y el objeto `v2` puede hacerlo como un `Automóvil` o como un `Todoterreno`. Ambos objetos están adquiriendo diferentes formas (polimorfismo) a lo largo de la aplicación.
+> [!WARNING] El casting no cambia el método que se ejecuta
+> El resultado sigue siendo **8.4**. El casting solo cambia el **tipo con el que el compilador ve el objeto** (y, por tanto, qué métodos deja llamar), pero el objeto sigue siendo un `Todoterreno`. **La versión del método que se ejecuta depende de la clase real del objeto**, no del tipo de la variable ni del casting. Desde fuera de la clase no hay forma de ejecutar el `getConsumo()` de `Automovil` sobre un `Todoterreno`; solo puede hacerlo el propio `Todoterreno`, desde dentro, con `super.getConsumo()`.
+
+Por lo tanto, una misma variable puede referenciar objetos de distintas clases (`v1` es un `Vehiculo` que guarda un `Automovil`; `v2`, un `Automovil` que guarda un `Todoterreno`), y cada llamada a un método sobreescrito se comporta según la clase real del objeto. Las variables adoptan diferentes formas (polimorfismo) a lo largo de la aplicación.
 
 ## 8.2. Vinculación temprana y vinculación tardía
 
@@ -1152,9 +1156,11 @@ Para tratar de clarificar la forma en la que el intérprete Java decide qué ver
 
 En Java hay dos mecanismos de vinculación: 
 
-* **Vinculación temprana**. Se realiza **en tiempo de compilación**. Es la utilizada con los métodos "normales" y con los sobrecargados.
+* **Vinculación temprana**. Se realiza **en tiempo de compilación**. Es la utilizada con los métodos que no se pueden sobrescribir (los `static`, los `private` y los `final`), porque solo hay una versión posible. También se decide al compilar qué versión de un método **sobrecargado** se va a usar, comparando los argumentos de la llamada con los parámetros de cada versión.
 
-* **Vinculación tardía**. Se realiza **en tiempo de ejecución**. Es la utilizada con los métodos sobrescritos, excepto los finales.
+* **Vinculación tardía**. Se realiza **en tiempo de ejecución**. Es la utilizada con el resto de métodos de instancia, es decir, con los métodos "normales". Como cualquier subclase podría haberlos sobrescrito, Java espera a la ejecución para mirar de qué clase es realmente el objeto y ejecutar la versión que le corresponde.
+
+Los dos mecanismos pueden actuar en la misma llamada: si un método está sobrecargado y también sobrescrito, el compilador elige primero la lista de parámetros y, al ejecutar, el objeto decide de qué clase es la versión que se usa.
 
 La vinculación tardía es más lenta y puede producir efectos sorprendentes, pero también es más potente. Es la que ha funcionado en el ejemplo anterior, cuando la variable `v2` de tipo `Automóvil` ha ejecutado un método de la subclase `Todoterreno`. Esto ha ocurrido porque el método en cuestión, `getConsumo()`, estaba sobrescrito en la subclase, y la vinculación tardía ha resuelto, en tiempo de ejecución, que la versión de `getConsumo()` de `Todoterreno` era la que correspondía al objeto.
 
@@ -1162,19 +1168,20 @@ La vinculación tardía es más lenta y puede producir efectos sorprendentes, pe
 
 La **sobrescritura** u ***overriding*** de métodos es fundamental en programación orientada a objetos y, de hecho, la hemos venido practicando desde que trabajamos con herencia.
 
-La sobrescritura nos permite modificar el comportamiento de la clase madre reescribiendo el código de uno o varios métodos de la misma en las clases derivadas. Las únicas condiciones que deben cumplir los métodos sobrescritos son:
+La sobrescritura nos permite modificar el comportamiento de la clase madre reescribiendo el código de uno o varios métodos de la misma en las clases derivadas. Las condiciones que deben cumplir los métodos sobrescritos son:
 
-* Conservar el mismo nombre.
-* Devolver un dato del mismo tipo.
-* Mantener los mismos parámetros formales.
+* Conservar el **mismo nombre**.
+* Mantener los **mismos parámetros formales**: el mismo número, de los mismos tipos y en el mismo orden.
+* **Devolver un dato del mismo tipo** o, si es un objeto, de una subclase de ese tipo. Por ejemplo, si el método de la clase madre devuelve un `Animal`, el de la clase hija puede devolver un `Gato`, porque un gato es un animal.
+* No reducir el nivel de acceso. Si el método es `public` en la clase madre, también debe serlo en la clase hija. Al revés sí se puede: un método `protected` puede pasar a ser `public`.
 
-Todo ello por pura lógica: si no, no estaríamos redefiniendo un método, sino declarando otro método diferente.
+Todo ello por pura lógica: quien use un objeto de la clase hija como si fuera de la clase madre debe poder llamar al método de la misma forma y recibir lo que espera. Si cambiamos los parámetros, no estaremos redefiniendo el método, sino declarando **otro diferente** (una sobrecarga). Y si no respetamos el tipo devuelto o el nivel de acceso, el código no compilará.
 
-En el apartado anterior sobre sobre polimorfismo puedes ver un ejemplo complejo de sobrescritura (método `getConsumo()` en la clase `Todoterreno`)
+En el apartado [[Asignaturas/1DAM_Programación/Apuntes/Unidad 04-POO. Clases#8.1. Más acerca del polimorfismo\|8.1]] puedes ver un ejemplo de sobrescritura: el método `getConsumo()` de la clase `Todoterreno`.
 
 ## 8.4. Más acerca de la sobrecarga
 
-La **sobrecarga** u **_overloading_** es, en realidad, una de las formas básicas del polimorfismo. Cuando definimos varias versiones del mismo método, con distintos parámetros y/o valores devueltos, se dice que estamos sobrecargando ese método.
+La **sobrecarga** u **_overloading_** es, en realidad, una de las formas básicas del polimorfismo. Cuando definimos varias versiones del mismo método, con distintos parámetros, se dice que estamos sobrecargando ese método.
 
 Las reglas para hacer correctamente la sobrecarga de métodos son obvias:
 
@@ -1189,7 +1196,7 @@ Conversiones explícitas: he aquí otra cosa que hemos utilizado muchas veces de
 
 ### Conversión implícita
 
-Las **implícitas** eran aquellas que se realizaban automáticamente. En general, en Java están prohibidas, y solo hay algunos casos en los que pueden funcionar sin provocar un error de compilación o de ejecución.
+Las **implícitas** eran aquellas que se realizaban automáticamente. En Java ocurre cuando se convierte hacia un tipo con más capacidad, por ejemplo, de `int` a `double`. En sentido contrario, el código no compila si no se hace una conversión explícita.
 
 ```java
 byte a = 1;  
@@ -1214,13 +1221,17 @@ La única regla es: si conviertes de un tipo de más precisión a otro de menos 
 
 ## 8.7. Casting entre objetos
 
-En este capítulo hemos visto (aunque quizá no te hayas percatado) otra aplicación del casting: la que se realiza entre objetos cuando tienen entre si una relación de herencia. Por ejemplo:
+En este capítulo hemos visto (aunque quizá no te hayas percatado) otra aplicación del casting: la que se realiza entre objetos cuando tienen entre sí una relación de herencia. Por ejemplo:
 
 ```java
+Vehiculo v1 = new Automovil();
+...
 ((Automovil) v1).setConsumo(4.8);
 ```
 
-En este ejemplo, `v1` era un objeto de una clase llamada `Vehículo`, que no disponía del método `setConsumo()`, mientras que la clase hija `Automovil` sí que lo tenía. Haciendo la conversión `(Automovil) v1`, conseguíamos acceder al método `setConsumo()` desde un objeto de tipo `Vehículo`.
+En este ejemplo, `v1` era una variable de tipo `Vehiculo` que apuntaba a un objeto de la clase `Automovil`. La clase `Vehiculo` no dispone del método `setConsumo()`, así que el compilador no nos dejaba invocarlo a través de `v1`, aunque el objeto sí lo tuviera. Haciendo la conversión `(Automovil) v1`, le decimos al compilador que trate ese objeto como lo que realmente es, un `Automovil`, y así podemos acceder a `setConsumo()`.
+
+Fíjate en que el casting **no cambia el objeto**, solo el tipo con el que lo miramos. Por eso esta conversión funciona únicamente si el objeto es de verdad un `Automovil` (o de una de sus subclases). Si `v1` apuntara a un simple `Vehiculo`, el código compilaría, pero al ejecutarlo se produciría una `ClassCastException`.
 
 El casting entre objetos sigue un par de sencillas reglas:
 
@@ -1241,18 +1252,20 @@ En cambio, el método también puede declararse así:
 public void miMetodo(Automovil a)
 ```
 
-En este caso, podrán usarse a través del objeto a todos los métodos de `Automovil` y de `Vehiculo` sin necesidad de casting, pero los de `Todoterreno` sí necesitarán conversión explícita, y los de `Bicicleta`, simplemente, no podrán usarse.
+En este caso, podrán usarse a través del objeto todos los métodos de `Automovil` y de `Vehiculo` sin necesidad de casting, pero los de `Todoterreno` sí necesitarán conversión explícita, y los de `Bicicleta`, simplemente, no podrán usarse.
 
 > [!question] ¿Qué es mejor, entonces? ¿Usar un parámetro lo más genérico posible, como `Vehículo`, o uno más específico, como `Automóvil`?
-> La respuesta, obviamente, depende de lo que estemos programando, pero utilizar una clase muy genérica como Vehículo proporciona al método mucha más flexibilidad, porque puede acceder a cualquier método de cualquier subclase (mediante casting), mientras que utilizar una clase más específica limita los métodos accesibles a los de la rama de la jerarquía en la que se encuentre la clase. 
+> La respuesta, obviamente, depende de lo que estemos programando. Una clase genérica, como `Vehiculo`, da más flexibilidad, porque el método acepta cualquier vehículo. A cambio, solo podrá usar directamente los métodos de `Vehiculo`. Lo mejor es elegir la clase más genérica que tenga los métodos que necesitamos. Si hay que hacer muchos castings, probablemente el parámetro sea demasiado genérico. 
 
 ## 8.8. Más sobre upcasting y downcasting
 
-Upcasting y downcasting son una parte importante de Java. Son mecanismos que nos permiten exprimir al máximo el polimorfismo. Como hemos visto, el upcasting es automático, mientras que el downcasting debe hacerse explícito.
+*Upcasting* y *downcasting* son una parte importante de Java. Son mecanismos que nos permiten exprimir al máximo el polimorfismo. Como hemos visto, el upcasting es automático, mientras que el downcasting debe hacerse explícito.
 
-Upcasting y downcasting NO funcionan como las conversiones entre tipos primitivos, y esto es motivo de confusión habitual entre programadores principiantes. Por ello, vamos a insistir en este importante punto planteando otro ejemplo clásico de jerarquía de clases con el que juguetearemos en las siguientes páginas:
+*Upcasting* y *downcasting* NO funcionan como las conversiones entre tipos primitivos, y esto es motivo de confusión habitual entre programadores principiantes. Por ello, vamos a insistir en este importante punto planteando otro ejemplo clásico de jerarquía de clases con el que juguetearemos en las siguientes páginas:
 
-Primero de todo, observa que, en la raíz de la jerarquía, está `Object`. Esta clase no suele dibujarse en los diagramas de clase, pero siempre está presente. Simplemente, si creas una clase en Java que no deriva de ninguna otra, Java supondrá que deriva de `Object`. Así que un `Object` es el bisabuelo de un gato.
+![ud04_upcasting_downcasting_01.jpg](/img/user/adjuntos/1DAM_Programacion/Unidad_04/ud04_upcasting_downcasting_01.jpg)
+
+Observa que, en la raíz de la jerarquía, está `Object`. Esta clase no suele dibujarse en los diagramas de clase, pero siempre está presente. Simplemente, si creas una clase en Java que no deriva de ninguna otra, Java supondrá que deriva de `Object`. Así que un `Object` es el bisabuelo de un `Gato`.
 
 Consideremos ahora este ejemplo: 
 
@@ -1267,7 +1280,7 @@ class Gato extends Mamifero { }
 
 class Perro extends Mamifero { }
 
-public class Prueba {  
+public class Test {  
     public static void main(String[] args) {  
         Gato g = new Gato();  
         System.out.println(g.vida);  
@@ -1277,9 +1290,15 @@ public class Prueba {
 }
 ```
 
-Cuando ejecutemos la clase `Test`, obtendremos `100 100` en la consola, porque tanto el perro como el gato heredan la vida de la clase `Animal` (su abuela).
+Cuando ejecutemos la clase `Test`, obtendremos:
+```
+100
+100
+```
 
-Cuando hacemos un casting no estamos cambiando el objeto, sino sólo etiquetándolo de un modo diferente. Por ejemplo, si hacemos un upcast de `Gato` a `Animal`, el objeto no deja de ser un gato. Todavía es un gato, pero será tratado temporalmente como un `Animal` cualquiera para acceder a los atributos y propiedades de `Animal`.
+en la consola, porque tanto el perro como el gato heredan la vida de la clase `Animal` (su abuela).
+
+Cuando hacemos un casting no estamos cambiando el objeto, sino sólo etiquetándolo de un modo diferente. Por ejemplo, si hacemos un upcast de `Gato` a `Animal`, el objeto no deja de ser un gato. Todavía es un gato, pero será tratado temporalmente como un `Animal` cualquiera para acceder a los atributos y métodos de `Animal`.
 
 Aquí tenemos un ejemplo de upcasting:
 
@@ -1304,11 +1323,17 @@ El upcasting es automático en Java. No es necesario hacerlo explícito, pero pu
 
 ```java
 Mamifero m = (Mamifero)new Gato();
+```
 
 Esto es equivalente a:   
-Mamifero m = new Gato();
 
-Pero el downcasting sí debe hacerse explícitamente:  
+```java
+Mamifero m = new Gato();
+```
+
+Pero el *downcasting* sí debe hacerse explícitamente:  
+
+```java
 Gato g1 = new Gato();  
 Animal a = g1;       //upcasting automático  
 Gato g2 = (Gato) a;  //downcasting manual
@@ -1323,24 +1348,28 @@ Y aquí llega nuestro aliado definitivo para ayudarnos en todo este lío: un ope
 Este operador nos dice si un objeto es una instancia de una determinada clase. Devuelve true o false. Aquí lo vemos en acción: 
 
 ```java
-Cat c1 = new Cat();   
+Gato c1 = new Gato();   
 Animal a = c1; // upcasting a Animal   
-if (a instanceof Cat) { // testeamos si a es un gato   
+if (a instanceof Gato) { // testeamos si a es un gato   
     System.out.println("¡a es un gato!");   
     System.out.println("Podemos hacer downcasting con tranquilidad");  
-    Cat c2 = (Cat)a;   
+    Gato c2 = (Gato)a;   
 } 
 ```
 
 
-Otra cosa que debes tener en cuenta es que el downcasting no siempre es posible. Por ejemplo, si creas un objeto Mamifero no puedes hacer downcasting a Dog o Cat, porque ambos derivan de Mamifero y podría ser cualquier a de las dos cosas: 
+Otra cosa que debes tener en cuenta es que el downcasting no siempre es posible. Por ejemplo, si creas un objeto `Mamifero`, no puedes hacer downcasting a `Perro` ni a `Gato`, porque ese objeto es solo un mamífero: no es ninguna de las dos cosas: 
 
 ```java
 Mamifero m = new Mamifero();   
-Cat c = (Cat) m; // Error
+Gato c = (Gato) m; // Error
 ```
 
-Este código compila, pero lanzará un error de ejecución del tipo de: `java.lang.ClassCastException: Mamifero cannot be cast to Cat`.
+Este código compila, pero lanzará un error de ejecución del tipo de: 
+
+```
+class Mamifero cannot be cast to class Gato
+```
 
 La idea principal que subyace al casting es sencilla: **cada cosa es lo que es**. Por ejemplo, puedes preguntarte: ¿un gato es un mamífero? La respuesta es sí, así que puedes convertir un gato en un mamífero. Y si te preguntas: ¿un mamífero es un gato? La respuesta es que no, no siempre lo es. Así que no puedes convertirlo. Fácil, ¿no? 
 
