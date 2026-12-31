@@ -1103,8 +1103,6 @@ class Todoterreno extends Automovil {
 }
 ```
 
-La idea es que los vehículos de tipo `Todoterreno` tendrán un consumo medio cada 100 km. Cuando se comporten como automóviles convencionales (circulando por calles y carreteras), ese será su consumo. Pero cuando circulen por caminos y pistas forestales, su consumo medio habitual se verá incrementado en un 20% (ver clase `Todoterreno`)
-
 La idea es que un `Todoterreno` consume un 20 % más que un `Automovil` convencional con el mismo consumo de base. Por eso sobrescribe `getConsumo()`. Así, la misma llamada, `getConsumo()`, da un resultado distinto según la clase del objeto. **He aquí el polimorfismo de este ejemplo**.
 
 Podemos usar las clases anteriores de este modo:  
@@ -1263,7 +1261,7 @@ En este caso, podrán usarse a través del objeto todos los métodos de `Automov
 
 *Upcasting* y *downcasting* NO funcionan como las conversiones entre tipos primitivos, y esto es motivo de confusión habitual entre programadores principiantes. Por ello, vamos a insistir en este importante punto planteando otro ejemplo clásico de jerarquía de clases con el que juguetearemos en las siguientes páginas:
 
-![ud04_upcasting_downcasting_01.jpg](/img/user/adjuntos/1DAM_Programacion/Unidad_04/ud04_upcasting_downcasting_01.jpg)
+![[ud04_upcasting_downcasting_01.jpg\|ud04_upcasting_downcasting_01.jpg]]
 
 Observa que, en la raíz de la jerarquía, está `Object`. Esta clase no suele dibujarse en los diagramas de clase, pero siempre está presente. Simplemente, si creas una clase en Java que no deriva de ninguna otra, Java supondrá que deriva de `Object`. Así que un `Object` es el bisabuelo de un `Gato`.
 
